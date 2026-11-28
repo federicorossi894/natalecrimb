@@ -3,6 +3,7 @@ import { z } from 'zod';
 const SENDER='natale@crimonza.org';
 const FINANCE='amministrazione@crimonza.org';
 const STOCK='monza.sviluppo@lombardia.cri.it';
+const PRESIDENT='presidente@crimonza.org';
 const AUDIT_BCC='federico.rossi@crimonza.org';
 const EMAIL_EMBLEM_URL='https://natale.crimonza.org/cri-emblema-email-192.png';
 const finance=z.object({
@@ -30,7 +31,7 @@ const inventoryRowSchema=z.object({
 });
 export type CasettaInventoryRow=z.infer<typeof inventoryRowSchema>;
 export type CasettaReport=z.infer<typeof reportSchema>;
-type Audience='finance'|'stock';
+type Audience='finance'|'stock'|'president';
 type Delivery={state:'accepted'|'failed'|'unknown';messageId?:string};
 const db=supabaseAdmin as unknown as {
  rpc:(name:string,params:Record<string,unknown>)=>PromiseLike<{data:unknown,error:{message:string}|null}>;
@@ -203,6 +204,83 @@ export function reportHtml(r:CasettaReport,audience:Audience,exportUrl?:string,i
  '<p style="margin-top:22px;font-size:12px;color:#647267">I dati della cassa non sostituiscono la riconciliazione con contanti e terminale POS.</p>');
 }
 
+/** President: the concise financial overview, no remaining stock counts. */
+const presidentSnapshotSchema=z.object({
+ periodStart:z.string(),periodEnd:z.string(),
+ days:z.array(z.object({
+  date:z.string(),totalCents:z.number().int(),productsCents:z.number().int(),
+  donationCents:z.number().int(),paperCents:z.number().int(),noRecords:z.boolean(),
+ })),
+ products:z.array(z.object({
+  id:z.string(),label:z.string(),quantity:z.number().int(),totalCents:z.number().int(),
+ })),
+});
+export type CasettaPresidentSnapshot=z.infer<typeof presidentSnapshotSchema>;
+export function presidentHtml(r:CasettaPresidentSnapshot,exportUrl:string){
+ const firstWeek=r.periodEnd==='2026-11-28';
+ const today=r.days.find(x=>x.date===r.periodEnd);
+ const total=r.days.reduce((n,x)=>n+x.totalCents,0);
+ const sold=r.days.reduce((n,x)=>n+x.productsCents,0);
+ const donations=r.days.reduce((n,x)=>n+x.donationCents,0);
+ const max=Math.max(1,...r.days.map(x=>x.totalCents));
+ const recent=firstWeek?r.days:r.days.slice(-7);
+ const products=r.products.filter(x=>x.quantity>0);
+ const leaders=[...products].sort((a,b)=>b.quantity-a.quantity||b.totalCents-a.totalCents).slice(0,5);
+ const zero=r.products.filter(x=>x.quantity===0).map(x=>x.label);
+ const metrics='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border-spacing:4px">'+
+  '<tr>'+[
+   ['Totale registrato',total],['Prodotti',sold],['Donazioni distinte',donations]
+  ].map(([name,cents])=>'<td style="padding:15px 8px;text-align:center;background:#edf3e8;border-radius:10px">'+
+    '<p style="font:11px Arial;color:#56685b;margin:0 0 8px">'+esc(String(name))+'</p>'+
+    '<b style="font:20px Georgia,serif;color:#173d30">'+euro(Number(cents))+'</b></td>').join('')+'</tr></table>';
+ const dailyRows=recent.map(x=>'<tr>'+
+  '<td style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+esc(x.date.slice(8)+'/'+x.date.slice(5,7))+'</td>'+
+  [x.totalCents,x.productsCents,x.donationCents].map(c=>'<td align="right" style="padding:9px 5px;border-bottom:1px solid #e5e8df;white-space:nowrap">'+
+   (x.noRecords?'<span style="color:#a08062">n.d.</span>':euro(c))+'</td>').join('')+'</tr>').join('');
+ const trend=recent.map(x=>'<tr>'+
+  '<td style="width:58px;padding:6px 4px;font:12px Arial;color:#173d30">'+esc(x.date.slice(8)+'/11')+'</td>'+
+  '<td style="width:65%;padding:6px 7px">'+bar(x.totalCents,max,'#378052')+'</td>'+
+  '<td align="right" style="padding:6px 4px;font:12px Arial;white-space:nowrap">'+
+  (x.noRecords?'n.d.':euro(x.totalCents))+'</td></tr>').join('');
+ const leadersTable=leaders.map(x=>
+  '<tr><td style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+esc(x.label)+'</td>'+
+  '<td align="right" style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+x.quantity+' pz</td>'+
+  '<td align="right" style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+euro(x.totalCents)+'</td></tr>').join('');
+ const dailyTitle=firstWeek?'Prima rendicontazione · 21–28 novembre 2026':'Riepilogo della giornata · '+r.periodEnd;
+ const leader=leaders[0];
+ const note=(today?.totalCents??0)>0?
+  'Nella giornata del '+esc(r.periodEnd)+' risultano incassi registrati per <b>'+euro(today!.totalCents)+'</b>'+
+  (leader?'. Tra i prodotti più richiesti nel periodo, '+esc(leader.label)+' ('+leader.quantity+' pezzi).':'.')
+  : 'Nella giornata del '+esc(r.periodEnd)+' non risultano incassi registrati. Verificare eventuali registri esterni.';
+ return frame('<p style="margin:0 0 8px;font:11px Arial;letter-spacing:1.5px;color:#9a682c">RENDICONTAZIONE RISERVATA ALLA PRESIDENZA</p>'+
+  '<h1 style="font:normal 27px Georgia,serif;margin:0 0 16px;color:#173d30">'+dailyTitle+'</h1>'+
+  '<p style="font:14px/1.65 Arial;margin-bottom:19px">Il quadro economico della casetta, senza dettagli sulle giacenze. '+
+  'Il riepilogo comprende le vendite LIVE e i registri cartacei acquisiti, senza conteggiare le prove DEMO.</p>'+
+  metrics+
+  (!firstWeek?'<h2 style="font:normal 20px Georgia;margin-top:22px">Oggi, '+esc(r.periodEnd)+'</h2>'+
+  '<p style="font:14px/1.7 Arial">'+euro(today?.totalCents??0)+' totali, di cui prodotti '+
+  euro(today?.productsCents??0)+' e donazioni distinte '+euro(today?.donationCents??0)+'.</p>':'')+
+  '<h2 style="font:normal 21px Georgia,serif;margin-top:27px">Andamento '+(firstWeek?'della prima settimana':'degli ultimi 7 giorni')+'</h2>'+
+  '<table role="presentation" cellspacing="0" cellpadding="0" width="100%">'+trend+'</table>'+
+  '<table role="presentation" cellspacing="0" cellpadding="0" width="100%" style="border-collapse:collapse;margin-top:14px;font:12px Arial">'+
+  '<thead><tr style="background:#e8efe7"><th align="left" style="padding:9px 5px">Data</th><th align="right">Totale</th><th align="right">Prodotti</th><th align="right">Donazioni</th></tr></thead>'+
+  '<tbody>'+dailyRows+'</tbody></table>'+
+  (recent.some(x=>x.noRecords)?'<p style="font:12px/1.6 Arial;color:#766853">n.d. indica una giornata senza movimenti reali registrati nel sistema: non significa che la casetta non abbia venduto.</p>':'')+
+  '<h2 style="font:normal 21px Georgia,serif;margin-top:27px">I prodotti più richiesti</h2>'+
+  '<table role="presentation" cellspacing="0" cellpadding="0" width="100%" style="border-collapse:collapse;font:13px Arial">'+
+  '<thead><tr style="background:#e8efe7"><th align="left" style="padding:9px 5px">Prodotto</th><th align="right">Pezzi</th><th align="right">Incasso</th></tr></thead>'+
+  '<tbody>'+leadersTable+'</tbody></table>'+
+  (zero.length?'<p style="font:12px/1.6 Arial;color:#56685b">Non risultano invece vendite registrate per: '+esc(zero.join(', '))+'.</p>':'')+
+  '<p style="font:14px/1.7 Arial;margin-top:20px">'+note+'</p>'+
+  '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#eef4eb;border:1px solid #d8e4d6;border-radius:12px;margin-top:24px"><tr><td align="center" style="padding:21px">'+
+  '<h2 style="font:normal 22px Georgia,serif;margin:0 0 11px;color:#173d30">Il registro completo in Excel</h2>'+
+  '<p style="font:13px/1.6 Arial;color:#516859">Vendite, prodotti, donazioni e modalità di pagamento, comprese le registrazioni cartacee.</p>'+
+  '<a href="'+esc(exportUrl)+'" style="display:inline-block;background:#236343;border-radius:8px;padding:15px 24px;color:white;text-decoration:none;font:bold 15px Arial">Scarica Excel della casetta</a>'+
+  '<p style="font:11px/1.5 Arial;color:#617668;margin:13px 0 0">Link riservato valido 7 giorni. Il file include dati personali: non inoltrare.</p>'+
+  '</td></tr></table>'+
+  '<p style="font:12px/1.65 Arial;color:#647267;margin-top:23px">Le donazioni sono quelle registrate separatamente: le vendite cartacee potrebbero contenere contributi non distinguibili dal prezzo. I dati non sostituiscono la riconciliazione di contanti e POS.</p>');
+}
+
 /** Customer-only Christmas receipt.
  * The email uses a single, compact PNG lockup generated from the original
  * official CRI mark with only transparent margins removed and a separate
@@ -312,7 +390,7 @@ export async function dispatchCasettaReports(){
  if(error)throw new Error('Report unavailable');
  const report=reportSchema.parse(data);
  const outcomes:Record<string,string>={};
- for(const [audience,to] of [['finance',FINANCE],['stock',STOCK]] as const){
+ for(const [audience,to] of [['finance',FINANCE],['stock',STOCK],['president',PRESIDENT]] as const){
   const claim=await db.rpc('casetta_claim_report',{_day:date,_audience:audience});
   if(claim.error){outcomes[audience]='claim_failed';continue;}
   if(!claim.data){outcomes[audience]='already_processed';continue;}
@@ -337,9 +415,24 @@ export async function dispatchCasettaReports(){
    inventory=parsed.data;
   }
   const exportUrl='https://natale.crimonza.org/api/public/casetta-export?token='+token;
-  const sent=await sendMail(to,'CRI Monza · Casetta '+date+' · '+
-   (audience==='finance'?'Riepilogo economico':'Vendite e prodotti'),
-   reportHtml(report,audience,exportUrl,inventory),'casetta-'+audience+'-'+date,audience==='stock'?AUDIT_BCC:undefined);
+  let html:string;
+  let subject:string;
+  if(audience==='president'){
+   const weekly=await db.rpc('casetta_president_snapshot',{_end:date});
+   const verified=presidentSnapshotSchema.safeParse(weekly.data);
+   if(weekly.error||!verified.success){
+    await db.rpc('casetta_finish_report',{_day:date,_audience:audience,_claim:claimId,_state:'failed',_message_id:null});
+    outcomes[audience]='president_snapshot_unavailable';continue;
+   }
+   html=presidentHtml(verified.data,exportUrl);
+   subject='CRI Monza · Casetta '+date+' · '+(date==='2026-11-28'?'Prima settimana':'Riepilogo Presidenza');
+  }else{
+   html=reportHtml(report,audience,exportUrl,inventory);
+   subject='CRI Monza · Casetta '+date+' · '+
+    (audience==='finance'?'Riepilogo economico':'Vendite e prodotti');
+  }
+  const sent=await sendMail(to,subject,html,'casetta-'+audience+'-'+date,
+   audience==='stock'?AUDIT_BCC:undefined);
   const finished=await db.rpc('casetta_finish_report',{
    _day:date,_audience:audience,_claim:claimId,_state:sent.state,_message_id:sent.messageId??null,
   });
