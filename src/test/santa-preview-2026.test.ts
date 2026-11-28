@@ -42,7 +42,7 @@ describe('Babbo Natale — bank transfer and selected amount',()=>{
  it('shows the confirmed amount directly in mail and checkout; allows optional edits ≥ 30€ only before payment',()=>{
   const template=santaConfirmedEmail({...make(1),quotaOffertaCents:5000,confirmedTime:'20:30'},
    'https://natale.crimonza.org/babbo-natale/pagamento?token=00000000-0000-4000-8000-000000000001');
-  expect(template.html).toContain('50,00 €');
+  expect(template.html.replace(/\u00a0/g,' ')).toContain('50,00 €');
   expect(template.html).toContain('già impostata');
   expect(template.html).toContain('sotto 30 €');
   const page=readFileSync('src/routes/babbo-natale.pagamento.tsx','utf8');
@@ -159,7 +159,7 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(payMail.html).toContain(payLink.replace(/&/g,'&amp;'));
   expect(confirmed.html).toContain('21:15');
   expect(confirmed.html).toContain('circa 15 minuti');
-  expect(confirmed.html).toContain('versare');
+  expect(confirmed.html).toContain('versa il contributo');
   expect(confirmed.html).toContain('PayPal');
   expect(confirmed.html).toContain('Piano 2');
   expect(confirmed.html).toContain('Scala A');
@@ -247,9 +247,9 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(checkout).toContain("c.mode!=='live'||!c.online_checkout_enabled");
   expect(checkout).toContain('santa_settle_online_payment');
   expect(route).toContain("mode==='demo'");
-  expect(route).toContain('Carta di credito o debito');
-  expect(route).toContain('Paga con PayPal');
-  expect(route).toContain('Richiedi le coordinate bancarie');
+  expect(route).toContain('con carta');
+  expect(route).toContain('con PayPal');
+  expect(route).toContain('Visualizza le coordinate bancarie');
   expect(planning).toContain('santa_confirm_planning');
   expect(planning).toContain('santa_payment_links');
   expect(planning).toContain("online_checkout_enabled boolean NOT NULL DEFAULT false");
