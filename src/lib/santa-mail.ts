@@ -64,7 +64,7 @@ export function santaRequestEmail(b:Pick<SantaBooking,'nome'|'quotaOffertaCents'
  return {from:SANTA_SENDER,subject:'🎅 Abbiamo ricevuto la tua richiesta per Babbo Natale!',
   html:wrap('24 dicembre · Una sorpresa in arrivo','La magia comincia da qui.','Gli aiutanti di Babbo Natale si stanno preparando.',body)};
 }
-export function santaConfirmedEmail(b:Pick<SantaBooking,'nome'|'confirmedTime'|'indirizzo'|'localita'|'piano'|'dettagliAccesso'>,paymentUrl?:string){
+export function santaConfirmedEmail(b:Pick<SantaBooking,'nome'|'confirmedTime'|'indirizzo'|'localita'|'piano'|'dettagliAccesso'|'quotaOffertaCents'>,paymentUrl?:string){
  if(!b.confirmedTime)throw new Error('Non inviare conferma senza orario assegnato.');
  const address=[b.indirizzo,b.localita,b.piano?'Piano '+b.piano:'',b.dettagliAccesso??''].filter(Boolean).join(' · ');
  const safe=paymentUrl&&/^https:\/\/(natale\.crimonza\.org|id-preview--f6dd90ba-cd6d-4316-8b9b-58f8b12e499e\.lovable\.app)\/babbo-natale\/pagamento\?token=[0-9a-f-]{36}$/.test(paymentUrl)
@@ -78,10 +78,10 @@ export function santaConfirmedEmail(b:Pick<SantaBooking,'nome'|'confirmedTime'|'
  '<p style="margin:0;font:13px/1.6 Arial;color:'+forest+'">'+esc(address)+'</p>'+
  '</td></tr></table>'+
  '<h2 style="margin:5px 0 10px;font:normal 23px Georgia;color:'+forest+'">Manca solo un piccolo gesto.</h2>'+
- p('Per completare la prenotazione ti chiediamo di versare <strong>in anticipo</strong> l’offerta concordata. Il modo più semplice è dal nostro sito, con PayPal o carta (e, quando disponibili, Apple Pay o Google Pay). In alternativa è possibile scegliere il bonifico.')+
+ p('La tua offerta di <strong>'+money(b.quotaOffertaCents)+'</strong>, scelta durante la prenotazione, è già impostata sul collegamento di pagamento. Per completare la visita, versa il contributo <strong>in anticipo</strong>. Puoi pagare direttamente sul sito con carta o PayPal (e con Apple Pay o Google Pay, se disponibili). Se vuoi, puoi modificare la cifra con un passaggio in più, senza scendere sotto 30 €.')+
  (safe?'<p style="margin:13px 0 22px;text-align:center">'+button('Completa il contributo sul sito',safe,red)+'</p>':
  p('Riceverai le istruzioni per il pagamento dai nostri organizzatori. Puoi scriverci se preferisci effettuare un bonifico.'))+
- p('<strong>Preferisci un bonifico?</strong> Rispondi a questa email per ricevere le coordinate bancarie e la causale corretta.')+
+ p('<strong>Preferisci un bonifico?</strong> Apri lo stesso collegamento, scegli «Preferisci fare un bonifico?» e troverai IBAN, beneficiario e causale già riferita alla tua prenotazione.')+
  '<div style="border-top:1px solid #e4e4d5;padding-top:18px">'+
  '<h2 style="margin:0 0 11px;font:normal 22px Georgia;color:'+forest+'">Un aiutino per Babbo Natale</h2>'+
  p('Rispondi a questa email con <strong>una foto o il testo della letterina</strong> e con <strong>l’elenco dei regali</strong> che hai preparato o acquisterai. Sarà il nostro piccolo segreto!')+
