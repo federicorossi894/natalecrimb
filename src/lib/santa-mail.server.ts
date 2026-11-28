@@ -49,7 +49,8 @@ export async function deliverSantaEmail(bookingId:string,kind:Kind):Promise<Resu
  const mail=kind==='request'
   ?santaRequestEmail({nome:b.nome,quotaOffertaCents:b.quota_offerta_cents})
   :santaConfirmedEmail({nome:b.nome,confirmedTime:b.confirmed_time,
-    indirizzo:b.indirizzo,localita:b.localita,piano:b.piano,dettagliAccesso:b.dettagli_accesso},paymentUrl);
+    indirizzo:b.indirizzo,localita:b.localita,piano:b.piano,dettagliAccesso:b.dettagli_accesso,
+    quotaOffertaCents:b.quota_offerta_cents},paymentUrl);
  const key=process.env['GOOGLE_MAIL_API_KEY_1'];
  const auth=process.env['LOVABLE_API_KEY'];
  if(!key||!auth)return finish('failed');

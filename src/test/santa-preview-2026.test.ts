@@ -6,6 +6,7 @@ import {santaXlsx} from '@/lib/santa-xlsx';
 import {santaRequestEmail,santaConfirmedEmail,SANTA_SENDER} from '@/lib/santa-mail';
 import {santaOriginAllowed} from '@/lib/santa-security';
 import {santaChildrenLines,santaAddress} from '@/lib/santa-family';
+import {SANTA_BANK,santaBankReference} from '@/lib/santa-bank';
 
 function make(i:number):SantaBooking{
  return {id:'00000000-0000-4000-8000-'+String(i).padStart(12,'0'),
@@ -20,6 +21,55 @@ function make(i:number):SantaBooking{
   mode:'demo',lat:45.58+i/10000,lon:9.27+i/10000,
   geocodeStatus:'approximate'};
 }
+describe('Babbo Natale — bank transfer and selected amount',()=>{
+ it('uses exactly the valid 27-char gala bank account and an individual non-secret remittance reference',()=>{
+  const iban=SANTA_BANK.iban;
+  expect(iban).toBe('IT11I0844020400000000282216');
+  expect(iban).toHaveLength(27);
+  const raw=iban.slice(4)+iban.slice(0,4);
+  let n=0;
+  for(const c of raw){
+   const part=/[0-9]/.test(c)?c:String(c.charCodeAt(0)-55);
+   for(const d of part)n=(n*10+Number(d))%97;
+  }
+  expect(n).toBe(1);
+  expect(SANTA_BANK.holder).toContain('CROCE ROSSA ITALIANA COMITATO DI MONZA O.D.V.');
+  const ref=santaBankReference(make(1).id);
+  expect(ref).toContain(make(1).id.toUpperCase());
+  expect(ref).not.toContain('token');
+  expect(()=>santaBankReference('not-a-booking')).toThrow();
+ });
+ it('shows the confirmed amount directly in mail and checkout; allows optional edits ≥ 30€ only before payment',()=>{
+  const template=santaConfirmedEmail({...make(1),quotaOffertaCents:5000,confirmedTime:'20:30'},
+   'https://natale.crimonza.org/babbo-natale/pagamento?token=00000000-0000-4000-8000-000000000001');
+  expect(template.html.replace(/\u00a0/g,' ')).toContain('50,00 €');
+  expect(template.html).toContain('già impostata');
+  expect(template.html).toContain('sotto 30 €');
+  const page=readFileSync('src/routes/babbo-natale.pagamento.tsx','utf8');
+  const server=readFileSync('src/lib/santa-payment.functions.ts','utf8');
+  const sql=readFileSync('drizzle/migrations/0043_santa_edit_amount_and_checkout_claim.sql','utf8');
+  expect(page).toContain('info.amountCents');
+  expect(page).toContain('Modifica importo');
+  expect(page).toContain('min={30}');
+  expect(page).toContain('max={1000}');
+  expect(page).toContain('santaUpdateAmount');
+  expect(page).toContain('info.bank.iban');
+  expect(page).toContain('info.bankReference');
+  expect(page).toContain('Preferisci fare un bonifico?');
+  expect(server).toContain('santa_change_offerta');
+  expect(server).toContain('santa_prepare_checkout');
+  expect(server).toContain('paymentOrigin(getRequest().url)');
+  expect(server).toContain("c.mode!=='live'||!c.online_checkout_enabled");
+  expect(server).toContain('bankReference:santaBankReference');
+  expect(sql).toContain('_amount_cents<3000');
+  expect(sql).toContain('FOR UPDATE OF b1');
+  expect(sql).toContain("b.payment_state<>'da_pagare'");
+  expect(sql).toContain('count_attempts<>0');
+  expect(sql).toContain("cfg.mode<>'live'");
+  expect(sql).toContain('b.quota_offerta_cents<>_expected_amount_cents');
+  expect(sql).toContain('GRANT EXECUTE ON FUNCTION public.santa_prepare_checkout');
+ });
+});
 describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
  it('shows just one demo label and no choice of times on the family page',()=>{
   const page=readFileSync('src/routes/babbo-natale.tsx','utf8');
@@ -109,7 +159,7 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(payMail.html).toContain(payLink.replace(/&/g,'&amp;'));
   expect(confirmed.html).toContain('21:15');
   expect(confirmed.html).toContain('circa 15 minuti');
-  expect(confirmed.html).toContain('versare');
+  expect(confirmed.html).toContain('versa il contributo');
   expect(confirmed.html).toContain('PayPal');
   expect(confirmed.html).toContain('Piano 2');
   expect(confirmed.html).toContain('Scala A');
@@ -197,9 +247,9 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(checkout).toContain("c.mode!=='live'||!c.online_checkout_enabled");
   expect(checkout).toContain('santa_settle_online_payment');
   expect(route).toContain("mode==='demo'");
-  expect(route).toContain('Carta di credito o debito');
-  expect(route).toContain('Paga con PayPal');
-  expect(route).toContain('Richiedi le coordinate bancarie');
+  expect(route).toContain('con carta');
+  expect(route).toContain('con PayPal');
+  expect(route).toContain('Visualizza le coordinate bancarie');
   expect(planning).toContain('santa_confirm_planning');
   expect(planning).toContain('santa_payment_links');
   expect(planning).toContain("online_checkout_enabled boolean NOT NULL DEFAULT false");
