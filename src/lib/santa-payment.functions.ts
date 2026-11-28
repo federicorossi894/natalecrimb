@@ -12,6 +12,7 @@ import {paymentOrigin} from './payment-deployment';
 import {decimalCents} from './payment-policy';
 import {sumup,paypal} from './payments.server';
 import {supabaseAdmin} from '@/integrations/supabase/client.server';
+import {SANTA_BANK,santaBankReference} from './santa-bank';
 const db=supabaseAdmin as unknown as {from:(name:string)=>any;rpc:(name:string,values:Record<string,unknown>)=>Promise<any>};
 const tokenSchema=z.string().uuid();
 const providerSchema=z.enum(['paypal','sumup']);
@@ -38,10 +39,29 @@ export const santaPaymentDetails=createServerFn({method:'GET'})
   return {
    nome:String(b.nome),amountCents:Number(b.quota_offerta_cents),
    paidCents:Number(b.quota_incassata_cents),
+   bank:SANTA_BANK,bankReference:santaBankReference(String(b.id)),
    time:String(b.confirmed_time),state:String(b.payment_state),
    mode:c.mode as 'demo'|'live',onlineEnabled:
     c.mode==='live'&&Boolean(c.online_checkout_enabled)&&CAMPAIGN.livePayments,
   };
+ });
+export const santaUpdateAmount=createServerFn({method:'POST'})
+ .inputValidator(d=>z.object({
+  token:tokenSchema,
+  amountEuros:z.number().int().min(30).max(1000),
+ }).strict().parse(d))
+ .handler(async({data})=>{
+  csrf();
+  const {b}=await lookup(data.token);
+  if(b.payment_state!=='da_pagare')
+   throw new Error('Importo bloccato: un pagamento è già in corso o risulta ricevuto.');
+  const cents=data.amountEuros*100;
+  const changed=await db.rpc('santa_change_offerta',{
+   _token:data.token,_amount_cents:cents,
+  });
+  if(changed.error||changed.data!==cents)
+   throw new Error('Importo non modificato: controlla che non sia già stato avviato un pagamento.');
+  return {amountCents:cents};
  });
 export const santaStartCheckout=createServerFn({method:'POST'})
  .inputValidator(data=>z.object({token:tokenSchema,provider:providerSchema}).strict().parse(data))
@@ -56,22 +76,18 @@ export const santaStartCheckout=createServerFn({method:'POST'})
   const amount=Number(b.quota_offerta_cents);
   if(!Number.isInteger(amount)||amount<3000||amount>100000||amount%100)
    throw new Error('Importo non valido.');
-  const old=await db.from('santa_payment_attempts').select('id,status,provider,checkout_url,amount_cents')
-   .eq('booking_id',b.id).order('created_at',{ascending:false}).limit(5);
-  if(old.error)throw new Error('Verifica pagamento non disponibile.');
-  const paid=(old.data??[]).find((a:any)=>a.status==='paid');
-  if(paid)throw new Error('Pagamento già registrato.');
-  const pending=(old.data??[]).find((a:any)=>a.status==='pending'||a.status==='creating'||a.status==='uncertain');
-  if(pending){
-   if(pending.provider===data.provider&&pending.checkout_url&&pending.amount_cents===amount)
-    return {url:pending.checkout_url as string};
-   throw new Error('Un pagamento è già in verifica. Non iniziare un secondo pagamento.');
-  }
-  const attempt=await db.from('santa_payment_attempts').insert({
-   booking_id:b.id,provider:data.provider,amount_cents:amount,status:'creating',
-  }).select('id').single();
-  if(attempt.error||!attempt.data)throw new Error('Richiesta di pagamento già in corso.');
-  const id=String(attempt.data.id);
+  // Reserve an attempt under the same DB row lock used by donation changes.
+  // This prevents checkout at an obsolete amount when another tab edits it.
+  const prepared=await db.rpc('santa_prepare_checkout',{
+   _token:data.token,_provider:data.provider,_expected_amount_cents:amount,
+  });
+  if(prepared.error)throw new Error('Importo cambiato o pagamento già in corso: aggiorna la pagina.');
+  const entry=z.array(z.object({
+   attempt_id:z.string().uuid(),amount_cents:z.number().int(),checkout_url:z.string().nullable(),
+  })).length(1).parse(prepared.data)[0]!;
+  if(entry.amount_cents!==amount)throw new Error('Importo non corrispondente.');
+  if(entry.checkout_url)return {url:entry.checkout_url};
+  const id=entry.attempt_id;
   const returnUrl=origin+'/babbo-natale/pagamento?token='+data.token+'&ritorno=1';
   let providerId:string,checkoutUrl:string;
   if(data.provider==='sumup'){
