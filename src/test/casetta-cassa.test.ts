@@ -405,7 +405,9 @@ describe('Casetta register: isolated no-login 08–20 service',()=>{
   expect(reportCode).toContain("const AUDIT_BCC='federico.rossi@crimonza.org'");
   expect(reportCode).not.toContain("r.mode==='test'?AUDIT_BCC:undefined");
   expect(reportCode).toContain("receiptHtml(r),'casetta-ricevuta-'+r.id);");
-  expect(reportCode).toContain("'casetta-'+audience+'-'+date,audience==='stock'?AUDIT_BCC:undefined");
+  expect(reportCode).toContain("'casetta-'+audience+'-'+date");
+  expect(reportCode).toContain("audience==='stock'?AUDIT_BCC:undefined");
+  expect(reportCode).toContain("['president',PRESIDENT]");
   for(const sku of ['panettone_cartone','latta_panettone_pandoro','cioccolatini','tisane_etiche',
     'riso_500','riso_1000','the_verde_rosso','bastoncino_zucchero'])expect(sql).toContain(sku);
  });
