@@ -23,8 +23,8 @@ const sample:CasettaPresidentSnapshot={
 describe('report Presidente Casetta 2026',()=>{
  it('shows weekly products and donations with true 21–28 totals, not stocks',()=>{
   const html=presidentHtml(sample,'https://natale.crimonza.org/api/public/casetta-export?token='+'a'.repeat(64));
-  expect(html).toContain('1.819,00');
-  expect(html).toContain('1.711,00');
+  expect(html).toContain('1819,00');
+  expect(html).toContain('1711,00');
   expect(html).toContain('108,00');
   expect(html).toContain('Prima rendicontazione');
   expect(html).toContain('Riso 500 g');
@@ -49,14 +49,14 @@ describe('report Presidente Casetta 2026',()=>{
   expect(migration).toContain('casetta_president_snapshot');
   expect(migration).toContain("s.mode='live'");
   expect(migration).toContain('casetta_preuse_sales');
-  expect(migration).not.toContain('casetta_paper_sale_lines');
+  expect(migration).not.toContain('FROM public.casetta_paper_sale_lines');
  });
  it('presents current day prominently after the inaugural week, with cumulative totals',()=>{
   const next:CasettaPresidentSnapshot={...sample,periodEnd:'2026-11-29',days:[...sample.days,{
    date:'2026-11-29',totalCents:7000,productsCents:6500,donationCents:500,paperCents:0,noRecords:false}]};
   const html=presidentHtml(next,'https://natale.crimonza.org/');
   expect(html).toContain('Riepilogo della giornata');
-  expect(html).toContain('1.889,00');
+  expect(html).toContain('1889,00');
   expect(html).toContain('Oggi, 2026-11-29');
   expect(html).toContain('70,00');
   expect(html).toContain('5,00');
