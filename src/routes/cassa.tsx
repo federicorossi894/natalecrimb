@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { useServerFn } from '@tanstack/react-start';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Heart, Minus, Plus, RotateCcw, WifiOff, LockKeyhole, Mail } from 'lucide-react';
 import { casettaState, casettaRecordSale, type CasettaCatalog } from '@/lib/casetta-cassa.functions';
 
@@ -53,6 +53,15 @@ function CasettaCassa(){
   const [phase,setPhase]=useState<Phase>('cart');
   const [requestId,setRequestId]=useState('');
   const [result,setResult]=useState<{totalCents:number;productsCents:number;extraDonationCents:number;mode:'test'|'live'}|null>(null);
+  // On the first transition to review, reset the viewport after React has
+  // replaced the cart. Keep the scroll position on a failed submission.
+  useLayoutEffect(()=>{
+    if(phase!=='review'||requestId)return;
+    const scrollTop=()=>window.scrollTo({top:0,left:0,behavior:'instant'});
+    scrollTop();
+    const frame=window.requestAnimationFrame(scrollTop);
+    return()=>window.cancelAnimationFrame(frame);
+  },[phase,requestId]);
   useEffect(()=>{
     let active=true;
     const refresh=async()=>{
