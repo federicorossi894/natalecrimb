@@ -14,8 +14,6 @@ import { Route as AlberoRouteImport } from './routes/albero'
 import { Route as AlberoLiveRouteImport } from './routes/albero-live'
 import { Route as AuguriRouteImport } from './routes/auguri'
 import { Route as BabboNataleRouteImport } from './routes/babbo-natale'
-import { Route as BabboNataleOrganizzatoriRouteImport } from './routes/babbo-natale.organizzatori'
-import { Route as BabboNatalePagamentoRouteImport } from './routes/babbo-natale.pagamento'
 import { Route as CalendarioRouteImport } from './routes/calendario'
 import { Route as CasettaRouteImport } from './routes/casetta'
 import { Route as CassaRouteImport } from './routes/cassa'
@@ -32,6 +30,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TvPreviewRouteImport } from './routes/tv-preview'
 import { Route as VolontariRouteImport } from './routes/volontari'
 import { Route as AugurioCodeRouteImport } from './routes/augurio.$code'
+import { Route as BabboNataleOrganizzatoriRouteImport } from './routes/babbo-natale.organizzatori'
+import { Route as BabboNatalePagamentoRouteImport } from './routes/babbo-natale.pagamento'
 import { Route as RegaliIndexRouteImport } from './routes/regali.index'
 import { Route as RegaliIdRouteImport } from './routes/regali.$id'
 import { Route as ApiCasettaExportRouteImport } from './routes/api/casetta/export'
@@ -65,16 +65,6 @@ const AuguriRoute = AuguriRouteImport.update({
 const BabboNataleRoute = BabboNataleRouteImport.update({
   id: '/babbo-natale',
   path: '/babbo-natale',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BabboNataleOrganizzatoriRoute = BabboNataleOrganizzatoriRouteImport.update({
-  id: '/babbo-natale/organizzatori',
-  path: '/babbo-natale/organizzatori',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BabboNatalePagamentoRoute = BabboNatalePagamentoRouteImport.update({
-  id: '/babbo-natale/pagamento',
-  path: '/babbo-natale/pagamento',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CalendarioRoute = CalendarioRouteImport.update({
@@ -157,6 +147,17 @@ const AugurioCodeRoute = AugurioCodeRouteImport.update({
   path: '/augurio/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BabboNataleOrganizzatoriRoute =
+  BabboNataleOrganizzatoriRouteImport.update({
+    id: '/organizzatori',
+    path: '/organizzatori',
+    getParentRoute: () => BabboNataleRoute,
+  } as any)
+const BabboNatalePagamentoRoute = BabboNatalePagamentoRouteImport.update({
+  id: '/pagamento',
+  path: '/pagamento',
+  getParentRoute: () => BabboNataleRoute,
+} as any)
 const RegaliIndexRoute = RegaliIndexRouteImport.update({
   id: '/regali/',
   path: '/regali/',
@@ -211,9 +212,7 @@ export interface FileRoutesByFullPath {
   '/albero': typeof AlberoRoute
   '/albero-live': typeof AlberoLiveRoute
   '/auguri': typeof AuguriRoute
-  '/babbo-natale': typeof BabboNataleRoute
-  '/babbo-natale/organizzatori': typeof BabboNataleOrganizzatoriRoute
-  '/babbo-natale/pagamento': typeof BabboNatalePagamentoRoute
+  '/babbo-natale': typeof BabboNataleRouteWithChildren
   '/calendario': typeof CalendarioRoute
   '/casetta': typeof CasettaRoute
   '/cassa': typeof CassaRoute
@@ -230,6 +229,8 @@ export interface FileRoutesByFullPath {
   '/tv-preview': typeof TvPreviewRoute
   '/volontari': typeof VolontariRoute
   '/augurio/$code': typeof AugurioCodeRoute
+  '/babbo-natale/organizzatori': typeof BabboNataleOrganizzatoriRoute
+  '/babbo-natale/pagamento': typeof BabboNatalePagamentoRoute
   '/regali/$id': typeof RegaliIdRoute
   '/regali/': typeof RegaliIndexRoute
   '/api/casetta/export': typeof ApiCasettaExportRoute
@@ -245,9 +246,7 @@ export interface FileRoutesByTo {
   '/albero': typeof AlberoRoute
   '/albero-live': typeof AlberoLiveRoute
   '/auguri': typeof AuguriRoute
-  '/babbo-natale': typeof BabboNataleRoute
-  '/babbo-natale/organizzatori': typeof BabboNataleOrganizzatoriRoute
-  '/babbo-natale/pagamento': typeof BabboNatalePagamentoRoute
+  '/babbo-natale': typeof BabboNataleRouteWithChildren
   '/calendario': typeof CalendarioRoute
   '/casetta': typeof CasettaRoute
   '/cassa': typeof CassaRoute
@@ -264,6 +263,8 @@ export interface FileRoutesByTo {
   '/tv-preview': typeof TvPreviewRoute
   '/volontari': typeof VolontariRoute
   '/augurio/$code': typeof AugurioCodeRoute
+  '/babbo-natale/organizzatori': typeof BabboNataleOrganizzatoriRoute
+  '/babbo-natale/pagamento': typeof BabboNatalePagamentoRoute
   '/regali/$id': typeof RegaliIdRoute
   '/regali': typeof RegaliIndexRoute
   '/api/casetta/export': typeof ApiCasettaExportRoute
@@ -280,9 +281,7 @@ export interface FileRoutesById {
   '/albero': typeof AlberoRoute
   '/albero-live': typeof AlberoLiveRoute
   '/auguri': typeof AuguriRoute
-  '/babbo-natale': typeof BabboNataleRoute
-  '/babbo-natale/organizzatori': typeof BabboNataleOrganizzatoriRoute
-  '/babbo-natale/pagamento': typeof BabboNatalePagamentoRoute
+  '/babbo-natale': typeof BabboNataleRouteWithChildren
   '/calendario': typeof CalendarioRoute
   '/casetta': typeof CasettaRoute
   '/cassa': typeof CassaRoute
@@ -299,6 +298,8 @@ export interface FileRoutesById {
   '/tv-preview': typeof TvPreviewRoute
   '/volontari': typeof VolontariRoute
   '/augurio/$code': typeof AugurioCodeRoute
+  '/babbo-natale/organizzatori': typeof BabboNataleOrganizzatoriRoute
+  '/babbo-natale/pagamento': typeof BabboNatalePagamentoRoute
   '/regali/$id': typeof RegaliIdRoute
   '/regali/': typeof RegaliIndexRoute
   '/api/casetta/export': typeof ApiCasettaExportRoute
@@ -317,8 +318,6 @@ export interface FileRouteTypes {
     | '/albero-live'
     | '/auguri'
     | '/babbo-natale'
-    | '/babbo-natale/organizzatori'
-    | '/babbo-natale/pagamento'
     | '/calendario'
     | '/casetta'
     | '/cassa'
@@ -335,6 +334,8 @@ export interface FileRouteTypes {
     | '/tv-preview'
     | '/volontari'
     | '/augurio/$code'
+    | '/babbo-natale/organizzatori'
+    | '/babbo-natale/pagamento'
     | '/regali/$id'
     | '/regali/'
     | '/api/casetta/export'
@@ -351,8 +352,6 @@ export interface FileRouteTypes {
     | '/albero-live'
     | '/auguri'
     | '/babbo-natale'
-    | '/babbo-natale/organizzatori'
-    | '/babbo-natale/pagamento'
     | '/calendario'
     | '/casetta'
     | '/cassa'
@@ -369,6 +368,8 @@ export interface FileRouteTypes {
     | '/tv-preview'
     | '/volontari'
     | '/augurio/$code'
+    | '/babbo-natale/organizzatori'
+    | '/babbo-natale/pagamento'
     | '/regali/$id'
     | '/regali'
     | '/api/casetta/export'
@@ -385,8 +386,6 @@ export interface FileRouteTypes {
     | '/albero-live'
     | '/auguri'
     | '/babbo-natale'
-    | '/babbo-natale/organizzatori'
-    | '/babbo-natale/pagamento'
     | '/calendario'
     | '/casetta'
     | '/cassa'
@@ -403,6 +402,8 @@ export interface FileRouteTypes {
     | '/tv-preview'
     | '/volontari'
     | '/augurio/$code'
+    | '/babbo-natale/organizzatori'
+    | '/babbo-natale/pagamento'
     | '/regali/$id'
     | '/regali/'
     | '/api/casetta/export'
@@ -419,9 +420,7 @@ export interface RootRouteChildren {
   AlberoRoute: typeof AlberoRoute
   AlberoLiveRoute: typeof AlberoLiveRoute
   AuguriRoute: typeof AuguriRoute
-  BabboNataleRoute: typeof BabboNataleRoute
-  BabboNataleOrganizzatoriRoute: typeof BabboNataleOrganizzatoriRoute
-  BabboNatalePagamentoRoute: typeof BabboNatalePagamentoRoute
+  BabboNataleRoute: typeof BabboNataleRouteWithChildren
   CalendarioRoute: typeof CalendarioRoute
   CasettaRoute: typeof CasettaRoute
   CassaRoute: typeof CassaRoute
@@ -484,20 +483,6 @@ declare module '@tanstack/react-router' {
       path: '/babbo-natale'
       fullPath: '/babbo-natale'
       preLoaderRoute: typeof BabboNataleRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/babbo-natale/organizzatori': {
-      id: '/babbo-natale/organizzatori'
-      path: '/babbo-natale/organizzatori'
-      fullPath: '/babbo-natale/organizzatori'
-      preLoaderRoute: typeof BabboNataleOrganizzatoriRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/babbo-natale/pagamento': {
-      id: '/babbo-natale/pagamento'
-      path: '/babbo-natale/pagamento'
-      fullPath: '/babbo-natale/pagamento'
-      preLoaderRoute: typeof BabboNatalePagamentoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/calendario': {
@@ -612,6 +597,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AugurioCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/babbo-natale/organizzatori': {
+      id: '/babbo-natale/organizzatori'
+      path: '/organizzatori'
+      fullPath: '/babbo-natale/organizzatori'
+      preLoaderRoute: typeof BabboNataleOrganizzatoriRouteImport
+      parentRoute: typeof BabboNataleRoute
+    }
+    '/babbo-natale/pagamento': {
+      id: '/babbo-natale/pagamento'
+      path: '/pagamento'
+      fullPath: '/babbo-natale/pagamento'
+      preLoaderRoute: typeof BabboNatalePagamentoRouteImport
+      parentRoute: typeof BabboNataleRoute
+    }
     '/regali/': {
       id: '/regali/'
       path: '/regali'
@@ -678,14 +677,26 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface BabboNataleRouteChildren {
+  BabboNataleOrganizzatoriRoute: typeof BabboNataleOrganizzatoriRoute
+  BabboNatalePagamentoRoute: typeof BabboNatalePagamentoRoute
+}
+
+const BabboNataleRouteChildren: BabboNataleRouteChildren = {
+  BabboNataleOrganizzatoriRoute: BabboNataleOrganizzatoriRoute,
+  BabboNatalePagamentoRoute: BabboNatalePagamentoRoute,
+}
+
+const BabboNataleRouteWithChildren = BabboNataleRoute._addFileChildren(
+  BabboNataleRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlberoRoute: AlberoRoute,
   AlberoLiveRoute: AlberoLiveRoute,
   AuguriRoute: AuguriRoute,
-  BabboNataleRoute: BabboNataleRoute,
-  BabboNataleOrganizzatoriRoute: BabboNataleOrganizzatoriRoute,
-  BabboNatalePagamentoRoute: BabboNatalePagamentoRoute,
+  BabboNataleRoute: BabboNataleRouteWithChildren,
   CalendarioRoute: CalendarioRoute,
   CasettaRoute: CasettaRoute,
   CassaRoute: CassaRoute,
