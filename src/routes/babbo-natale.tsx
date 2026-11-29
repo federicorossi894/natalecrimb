@@ -42,6 +42,7 @@ const steps=[
 const faq=[
  ['Come devo preparare i regali?','Bastano i pacchi già incartati. Poco prima dell’orario concordato, sistemali appena fuori dalla porta in un punto sicuro: i volontari li prenderanno prima di suonare il campanello.'],
  ['Quando arriverà Babbo Natale?','La sorpresa è prevista per la sera della Vigilia, indicativamente dalle 19:00 a mezzanotte. L’orario della tua visita sarà comunicato nella mail di conferma.'],
+ ['Entro quando posso inviare la richiesta?','Puoi inviare la richiesta di visita fino a domenica 13 dicembre 2026 compresa.'],
  ['La richiesta vale già come prenotazione?','L’invio della richiesta è il primo passo: riceverai una mail che ne conferma la ricezione. Quando avremo organizzato i giri, ti scriveremo nuovamente per confermare la visita e l’orario.'],
  ['Come funziona l’offerta?','L’offerta è libera, a partire da 30 € per famiglia. Dopo la conferma della visita potrai versare il contributo in anticipo, preferibilmente online con PayPal o carta (anche tramite wallet digitale, quando disponibile), oppure con bonifico. Al momento della richiesta non paghi nulla.'],
 ];
@@ -161,6 +162,7 @@ function Babbo(){
      <a href="#richiesta" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground">Invita Babbo Natale <ArrowRight className="h-4 w-4"/></a>
      <a href="#come-funziona" className="inline-flex items-center gap-2 rounded-full border hairline-gold px-6 py-3.5 text-sm font-semibold text-gold">Come funziona</a>
     </div>
+    <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-gold"><Clock3 aria-hidden="true" className="h-4 w-4 shrink-0"/>Prenotazioni entro domenica 13 dicembre compresa.</p>
    </div>
    <div className="santa-stage overflow-hidden rounded-[2rem] shadow-deep">
     <AutoSantaScene mode="full" className="mx-auto h-[48svh] max-h-[500px] w-full"/>
@@ -206,6 +208,7 @@ function Babbo(){
   <section id="richiesta" className="mx-auto mt-16 max-w-3xl scroll-mt-28 px-4">
    <div className="text-center"><p className="text-xs uppercase tracking-widest text-gold">Facci conoscere la tua famiglia</p>
     <h2 className="mt-2 font-display text-4xl">Prepariamo insieme la sorpresa</h2>
+    <p className="mt-3 text-base font-semibold text-gold">Invia la tua richiesta entro domenica 13 dicembre 2026 compresa.</p>
     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Raccontaci chi aspetterà Babbo Natale e dove raggiungervi. Ti scriveremo subito per confermare la ricezione della richiesta e, quando avremo organizzato i giri, riceverai l’orario e le indicazioni per versare il contributo in anticipo.</p>
    </div>
    {stage==='form'&&<form noValidate onSubmit={review} className="glass-strong mt-7 space-y-5 rounded-[2rem] p-5 shadow-deep sm:p-8">
