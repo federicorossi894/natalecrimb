@@ -156,7 +156,7 @@ const detailsSchema=z.object({
   bambini:z.array(z.string().trim().min(1).max(120)).min(1).max(8).optional(),
   bambiniDettagli:z.array(childSchema).min(1).max(8).nullable().optional(),
   note:z.string().max(500).optional(),
-  quotaOffertaCents:z.number().int().min(3000).max(100000).optional(),
+  quotaOffertaCents:z.number().int().min(0).max(100000).optional(),
   // Payment totals and confirmation are NEVER editable as arbitrary booking fields.
   // Online status requires provider evidence, and confirmation is bulk-only.
 

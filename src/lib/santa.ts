@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 /** "Prenota il tuo Babbo Natale" — DEMO only. Values here are proposals to be confirmed by the Comitato. */
-export const SANTA_CONTRIBUTION_EUR = 30;
-export const SANTA_CONTRIBUTION_NOTE = "Offerta libera a partire da 30 € · importo di riferimento da confermare";
+export const SANTA_CONTRIBUTION_EUR = 0;
+export const SANTA_CONTRIBUTION_NOTE = "Offerta libera e facoltativa";
 export const SANTA_REFERENCES = [
   { who: "CRI Brugherio", eur: 25 },
   { who: "UILDM Milano", eur: 60 },

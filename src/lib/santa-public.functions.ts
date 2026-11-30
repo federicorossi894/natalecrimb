@@ -22,7 +22,7 @@ const bookingInput=z.object({
  dettagliAccesso:z.string().trim().max(240),
  bambiniDettagli:z.array(childSchema).min(1).max(8),
  note:z.string().trim().max(500),
- offertaCents:z.number().int().min(3000).max(100000),
+ offertaCents:z.number().int().min(0).max(100000),
  privacyAcknowledged:z.literal(true),
  website:z.string().max(0).default(''),
 }).strict();
@@ -41,7 +41,7 @@ export const santaPublicSettings=createServerFn({method:'GET'}).handler(async()=
  if(error||!data)throw new Error('Servizio temporaneamente non disponibile.');
  return {
   mode:data.mode as SantaMode,
-  requestsOpen:Boolean(data.requests_open),
+  requestsOpen:Boolean(data.requests_open)&&(data.mode!=='live'||Date.now()<Date.parse('2026-12-20T00:00:00+01:00')),
   minContributionEuros:Number(data.min_offerta_cents)/100,
   date:String(data.event_day),
  };
@@ -55,14 +55,14 @@ export const santaCreateRequest=createServerFn({method:'POST'})
    .select('mode,requests_open,min_offerta_cents,event_day').eq('singleton',true).single();
   if(setError||!settings?.requests_open)
    throw new Error('Le richieste non sono disponibili in questo momento.');
-  if(data.offertaCents<settings.min_offerta_cents)
-   throw new Error('L’importo deve rispettare l’offerta minima.');
+  if(settings.mode==='live'&&Date.now()>=Date.parse('2026-12-20T00:00:00+01:00'))
+   throw new Error('Le prenotazioni si sono chiuse il 19 dicembre.');
   const rawIp=getRequestHeader('cf-connecting-ip')??getRequestHeader('x-real-ip')??'unknown';
   const key=await sha256Hex('santa-booking:'+rawIp);
   const recent=await client.from('santa_bookings').select('id',{count:'exact',head:true})
    .eq('client_key',key).gte('created_at',new Date(Date.now()-30*60*1000).toISOString());
   if(recent.error)throw new Error('Impossibile verificare la richiesta.');
-  if((recent.count??0)>=20)throw new Error('Troppe richieste ravvicinate. Contatta natale@crimonza.org.');
+  if((recent.count??0)>=20)throw new Error('Troppe richieste ravvicinate. Contatta sabina.castronovo@lombardia.cri.it.');
   // Request-ID and hash protect against double taps/network retries.
   const old=await client.from('santa_bookings').select('id,mode,client_key')
    .eq('request_id',data.requestId).maybeSingle();

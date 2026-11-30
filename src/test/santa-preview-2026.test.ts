@@ -39,18 +39,19 @@ describe('Babbo Natale — bank transfer and selected amount',()=>{
   expect(ref).not.toContain('token');
   expect(()=>santaBankReference('not-a-booking')).toThrow();
  });
- it('shows the confirmed amount directly in mail and checkout; allows optional edits ≥ 30€ only before payment',()=>{
+ it('shows the confirmed amount directly in mail and checkout; allows optional donations, including zero, only before payment',()=>{
   const template=santaConfirmedEmail({...make(1),quotaOffertaCents:5000,confirmedTime:'20:30'},
    'https://natale.crimonza.org/babbo-natale/pagamento?token=00000000-0000-4000-8000-000000000001');
   expect(template.html.replace(/\u00a0/g,' ')).toContain('50,00 €');
   expect(template.html).toContain('già impostata');
-  expect(template.html).toContain('sotto 30 €');
+  expect(template.html).toContain('libera e facoltativa');
+  expect(santaConfirmedEmail({...make(1),quotaOffertaCents:0,confirmedTime:'20:30'}).html).toContain('indipendentemente dal contributo');
   const page=readFileSync('src/routes/babbo-natale.pagamento.tsx','utf8');
   const server=readFileSync('src/lib/santa-payment.functions.ts','utf8');
-  const sql=readFileSync('drizzle/migrations/0043_santa_edit_amount_and_checkout_claim.sql','utf8');
+  const sql=readFileSync('drizzle/migrations/0047_santa_offerta_libera.sql','utf8');
   expect(page).toContain('info.amountCents');
   expect(page).toContain('Modifica importo');
-  expect(page).toContain('min={30}');
+  expect(page).toContain('min={0}');
   expect(page).toContain('max={1000}');
   expect(page).toContain('santaUpdateAmount');
   expect(page).toContain('info.bank.iban');
@@ -61,7 +62,8 @@ describe('Babbo Natale — bank transfer and selected amount',()=>{
   expect(server).toContain('paymentOrigin(getRequest().url)');
   expect(server).toContain("c.mode!=='live'||!c.online_checkout_enabled");
   expect(server).toContain('bankReference:santaBankReference');
-  expect(sql).toContain('_amount_cents<3000');
+  expect(sql).toContain('_amount_cents<0');
+  expect(sql).toContain('b.quota_offerta_cents<=0');
   expect(sql).toContain('FOR UPDATE OF b1');
   expect(sql).toContain("b.payment_state<>'da_pagare'");
   expect(sql).toContain('count_attempts<>0');
@@ -98,6 +100,8 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(page).toContain('Riceverai l’orario preciso nella mail di conferma.');
   expect(page).not.toContain('indicativamente dalle <strong>19:00</strong>');
   expect(page).toContain('santaCreateRequest');
+  expect(page).toContain('sabato 19 dicembre');
+  expect(page).toContain('Nessuna offerta');
   expect(page).toContain('privacy');
   expect(page).not.toContain('nessuna richiesta viene registrata');
  });
@@ -155,11 +159,11 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   const confirmed=santaConfirmedEmail({...b,confirmedTime:'21:15'});
   const payLink='https://id-preview--f6dd90ba-cd6d-4316-8b9b-58f8b12e499e.lovable.app/babbo-natale/pagamento?token=00000000-0000-4000-8000-000000000001';
   const payMail=santaConfirmedEmail({...b,confirmedTime:'21:15'},payLink);
-  expect(payMail.html).toContain('Completa il contributo sul sito');
+  expect(payMail.html).toContain('Sostieni le nostre attività');
   expect(payMail.html).toContain(payLink.replace(/&/g,'&amp;'));
   expect(confirmed.html).toContain('21:15');
   expect(confirmed.html).toContain('circa 15 minuti');
-  expect(confirmed.html).toContain('versa il contributo');
+  expect(confirmed.html).toContain('libera e facoltativa');
   expect(confirmed.html).toContain('PayPal');
   expect(confirmed.html).toContain('Piano 2');
   expect(confirmed.html).toContain('Scala A');

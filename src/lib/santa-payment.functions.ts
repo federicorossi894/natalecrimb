@@ -48,7 +48,7 @@ export const santaPaymentDetails=createServerFn({method:'GET'})
 export const santaUpdateAmount=createServerFn({method:'POST'})
  .inputValidator(d=>z.object({
   token:tokenSchema,
-  amountEuros:z.number().int().min(30).max(1000),
+  amountEuros:z.number().int().min(0).max(1000),
  }).strict().parse(d))
  .handler(async({data})=>{
   csrf();
@@ -74,7 +74,7 @@ export const santaStartCheckout=createServerFn({method:'POST'})
   if(b.payment_state==='pagato_online'||b.payment_state==='pagato_bonifico')
    throw new Error('Contributo già registrato come pagato.');
   const amount=Number(b.quota_offerta_cents);
-  if(!Number.isInteger(amount)||amount<3000||amount>100000||amount%100)
+  if(!Number.isInteger(amount)||amount<=0||amount>100000||amount%100)
    throw new Error('Importo non valido.');
   // Reserve an attempt under the same DB row lock used by donation changes.
   // This prevents checkout at an obsolete amount when another tab edits it.

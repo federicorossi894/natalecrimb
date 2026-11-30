@@ -11,7 +11,7 @@ export const Route=createFileRoute('/babbo-natale')({
  staticData:{sitemap:false},
  head:()=>({meta:[
   {title:'Babbo Natale a domicilio · Il Natale che fa bene · CRI Monza'},
-  {name:'description',content:'La Vigilia, Babbo Natale e i volontari di Croce Rossa Monza portano la magia fin sulla soglia di casa. Richiedi la visita con un’offerta libera a partire da 30 €.'},
+  {name:'description',content:'La Vigilia, Babbo Natale e i volontari di Croce Rossa Monza portano la magia fin sulla soglia di casa. Richiedi la visita con offerta libera e facoltativa.'},
   {name:'robots',content:'noindex, nofollow'},
  ]}),
  component:BabboRouteView,
@@ -32,7 +32,7 @@ type ChildDraft={nome:string;cognome:string;soprannome:string;eta:string};
 const blankChild=():ChildDraft=>({nome:'',cognome:'',soprannome:'',eta:''});
 const empty:FormFields={
  nome:'',cognome:'',email:'',telefono:'',indirizzo:'',localita:'Monza',
- piano:'',dettagliAccesso:'',note:'',offerta:'30',privacy:false,
+ piano:'',dettagliAccesso:'',note:'',offerta:'0',privacy:false,
 };
 const steps=[
  {icon:Gift,title:'Il segreto comincia da te',body:'Scegli i regali, incartali con cura e, poco prima della visita, lasciali appena fuori dalla porta. Babbo Natale li recupererà senza farsi notare.'},
@@ -42,9 +42,9 @@ const steps=[
 const faq=[
  ['Come devo preparare i regali?','Bastano i pacchi già incartati. Poco prima dell’orario concordato, sistemali appena fuori dalla porta in un punto sicuro: i volontari li prenderanno prima di suonare il campanello.'],
  ['Quando arriverà Babbo Natale?','La sorpresa è prevista per la sera della Vigilia, indicativamente dalle 19:00 a mezzanotte. L’orario della tua visita sarà comunicato nella mail di conferma.'],
- ['Entro quando posso inviare la richiesta?','Puoi inviare la richiesta di visita fino a domenica 13 dicembre 2026 compresa.'],
+ ['Entro quando posso inviare la richiesta?','Puoi inviare la richiesta di visita fino a sabato 19 dicembre 2026 compresa.'],
  ['La richiesta vale già come prenotazione?','L’invio della richiesta è il primo passo: riceverai una mail che ne conferma la ricezione. Quando avremo organizzato i giri, ti scriveremo nuovamente per confermare la visita e l’orario.'],
- ['Come funziona l’offerta?','L’offerta è libera, a partire da 30 € per famiglia. Dopo la conferma della visita potrai versare il contributo in anticipo, preferibilmente online con PayPal o carta (anche tramite wallet digitale, quando disponibile), oppure con bonifico. Al momento della richiesta non paghi nulla.'],
+ ['Come funziona l’offerta?','L’offerta è libera e facoltativa, senza importo minimo. Dopo la conferma riceverai il link con i dettagli della donazione, se desideri sostenere le nostre attività. La visita non dipende dalla donazione.'],
 ];
 const input='mt-2 w-full rounded-2xl border border-border bg-background/85 px-4 py-3 text-base text-foreground outline-offset-2 focus:outline focus:outline-gold';
 const euro=(n:number)=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
@@ -63,7 +63,7 @@ function Babbo(){
  const [otherAmount,setOtherAmount]=useState(false);
  useEffect(()=>{let alive=true;
   settings().then(s=>{if(!alive)return;
-   setConfig(s);setForm(p=>({...p,offerta:String(s.minContributionEuros)}));
+   setConfig(s);
   }).catch(()=>alive&&setError('Servizio temporaneamente non disponibile.'));
   return()=>{alive=false;};
  },[settings]);
@@ -86,9 +86,9 @@ function Babbo(){
  const details=():SantaChild[]=>
   kids.map(k=>({nome:k.nome.trim(),cognome:k.cognome.trim(),
    soprannome:k.soprannome.trim(),eta:Number(k.eta)}));
- const minimum=config?.minContributionEuros??30;
+ const minimum=0;
  const amount=Number(form.offerta.replace(',','.'));
- const suggestedAmounts=[minimum,minimum+10,minimum+20,minimum+45,minimum+70].filter(n=>n<=1000);
+ const suggestedAmounts=[0,10,20,50,100];
  const selectAmount=(n:number)=>{change('offerta',String(n));setOtherAmount(false);};
  const goTop=()=>document.getElementById('richiesta')?.scrollIntoView({behavior:'smooth',block:'start'});
  // Scroll after React actually commits the new panel. On mobile the previous
@@ -116,7 +116,7 @@ function Babbo(){
    setError('Per ogni bambino indica nome, cognome ed età in anni. Il soprannome è facoltativo.');return false;
   }
   if(!Number.isFinite(amount)||!Number.isInteger(amount)||amount<minimum||amount>1000){
-   setError('Inserisci un’offerta in euro di almeno '+minimum+' €.');return false;
+   setError('Inserisci un importo valido tra 0 e 1.000 euro.');return false;
   }
   if(!form.privacy){setError('Prima di proseguire, conferma di aver letto l’informativa sulla privacy.');return false;}
   setError('');return true;
@@ -162,7 +162,7 @@ function Babbo(){
      <a href="#richiesta" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground">Invita Babbo Natale <ArrowRight className="h-4 w-4"/></a>
      <a href="#come-funziona" className="inline-flex items-center gap-2 rounded-full border hairline-gold px-6 py-3.5 text-sm font-semibold text-gold">Come funziona</a>
     </div>
-    <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-gold"><Clock3 aria-hidden="true" className="h-4 w-4 shrink-0"/>Prenotazioni entro domenica 13 dicembre compresa.</p>
+    <p className="mt-4 flex items-center gap-2 text-sm font-semibold text-gold"><Clock3 aria-hidden="true" className="h-4 w-4 shrink-0"/>Prenotazioni entro sabato 19 dicembre compresa.</p>
    </div>
    <div className="santa-stage overflow-hidden rounded-[2rem] shadow-deep">
     <AutoSantaScene mode="full" className="mx-auto h-[48svh] max-h-[500px] w-full"/>
@@ -180,7 +180,7 @@ function Babbo(){
    <div className="grid gap-6 rounded-[2rem] border hairline-gold bg-burgundy p-6 sm:grid-cols-[1fr_1.1fr] sm:p-9">
     <div><p className="text-xs uppercase tracking-widest text-gold">Una sorpresa per loro, un aiuto per tanti</p>
      <h2 className="mt-2 font-display text-4xl">Regala un'emozione. <span className="text-gold">Fai del bene.</span></h2>
-     <p className="mt-3 text-base font-semibold text-gold">Offerta libera a partire da {minimum} €.</p>
+     <p className="mt-3 text-base font-semibold text-gold">Offerta libera e facoltativa.</p>
      <p className="mt-2 text-sm leading-relaxed text-foreground/85">Con la tua offerta sostieni le attività della Croce Rossa di Monza. Scegli tu quanto donare: ogni gesto in più conta.</p>
     </div>
     <div className="space-y-5 text-sm leading-relaxed text-foreground/90">
@@ -200,7 +200,7 @@ function Babbo(){
      </div>
      <div className="flex items-start gap-3">
       <ShieldCheck aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-gold"/>
-      <p className="min-w-0 flex-1">Per prenotare basta inviare la richiesta. Il contributo sarà versato in anticipo, solo dopo la conferma della visita: ti invieremo il link per pagare online o le indicazioni per il bonifico.</p>
+      <p className="min-w-0 flex-1">Per prenotare basta inviare la richiesta. Il contributo potrà essere versato in anticipo, dopo la conferma della visita: ti invieremo il link con i dettagli della donazione in caso voleste sostenere le nostre attività.</p>
      </div>
     </div>
    </div>
@@ -208,8 +208,8 @@ function Babbo(){
   <section id="richiesta" className="mx-auto mt-16 max-w-3xl scroll-mt-28 px-4">
    <div className="text-center"><p className="text-xs uppercase tracking-widest text-gold">Facci conoscere la tua famiglia</p>
     <h2 className="mt-2 font-display text-4xl">Prepariamo insieme la sorpresa</h2>
-    <p className="mt-3 text-base font-semibold text-gold">Invia la tua richiesta entro domenica 13 dicembre 2026 compresa.</p>
-    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Raccontaci chi aspetterà Babbo Natale e dove raggiungervi. Ti scriveremo subito per confermare la ricezione della richiesta e, quando avremo organizzato i giri, riceverai l’orario e le indicazioni per versare il contributo in anticipo.</p>
+    <p className="mt-3 text-base font-semibold text-gold">Invia la tua richiesta entro sabato 19 dicembre 2026 compresa.</p>
+    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Raccontaci chi aspetterà Babbo Natale e dove raggiungervi. Ti scriveremo subito per confermare la ricezione della richiesta e, quando avremo organizzato i giri, riceverai l’orario e, se desideri sostenerci, le indicazioni per la donazione.</p>
    </div>
    {stage==='form'&&<form noValidate onSubmit={review} className="glass-strong mt-7 space-y-5 rounded-[2rem] p-5 shadow-deep sm:p-8">
     <div className="grid gap-4 sm:grid-cols-2">
@@ -264,14 +264,14 @@ function Babbo(){
       <div className="flex items-center gap-2"><Heart className="h-5 w-5 text-gold"/><span className="text-sm font-semibold">La tua offerta</span></div>
       <strong aria-live="polite" aria-atomic="true" className="font-display text-4xl tabular-nums text-gold">{Number.isFinite(amount)?euro(amount):'—'}</strong>
      </div>
-     <p className="mt-3 text-sm leading-relaxed text-foreground/80">Si parte da {euro(minimum)}. Se desideri, puoi aggiungere un po' di solidarietà con un semplice tocco.</p>
+     <p className="mt-3 text-sm leading-relaxed text-foreground/80">Se desideri sostenere le nostre attività, puoi indicare un’offerta. Non è obbligatoria e non è previsto alcun importo minimo.</p>
      <div role="group" aria-label="Scegli l'importo dell'offerta" className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-3 lg:grid-cols-6">
       {suggestedAmounts.map(n=><button key={n} type="button" onClick={()=>selectAmount(n)}
        aria-pressed={amount===n&&!otherAmount}
        className={amount===n&&!otherAmount?
         "rounded-2xl border border-gold bg-gold px-2 py-3 text-base font-bold tabular-nums text-accent-foreground shadow-md transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold":
         "rounded-2xl border border-gold/40 bg-background/75 px-2 py-3 text-base font-bold tabular-nums text-foreground transition hover:border-gold hover:bg-gold/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold"}>
-       {euro(n)}
+       {n===0?'Nessuna offerta':euro(n)}
       </button>)}
       <button type="button" onClick={()=>setOtherAmount(true)}
        aria-pressed={otherAmount} aria-expanded={otherAmount}
@@ -288,7 +288,7 @@ function Babbo(){
        onChange={e=>change('offerta',e.target.value)} onFocus={e=>e.currentTarget.select()}
        aria-describedby="santa-offerta-minima"/>
      </label>}
-     <p id="santa-offerta-minima" className="mt-4 text-xs leading-relaxed text-muted-foreground">L'offerta è libera, da {euro(minimum)}. Il pagamento anticipato si effettua soltanto dopo che la visita è stata confermata: preferibilmente dal sito, oppure con bonifico.</p>
+     <p id="santa-offerta-minima" className="mt-4 text-xs leading-relaxed text-muted-foreground">L'offerta è facoltativa. Non devi pagare nulla per prenotare; potrai donare dopo la conferma della visita.</p>
     </fieldset>
     <label className="block text-sm font-semibold">Tradizioni di famiglia e informazioni per Babbo Natale (facoltativo)
      <textarea className={input} rows={3} maxLength={500} value={form.note}
@@ -302,7 +302,7 @@ function Babbo(){
     {error&&<p role="alert" className="rounded-xl bg-red-500/10 p-3 text-sm text-red-500">{error}</p>}
     <button type="submit" disabled={!config?.requestsOpen}
      className="w-full rounded-full bg-primary py-4 text-base font-bold text-primary-foreground disabled:opacity-50">Vai al riepilogo</button>
-    {config&&!config.requestsOpen&&<p className="text-center text-sm text-muted-foreground">Le richieste saranno aperte a breve.</p>}
+    {config&&!config.requestsOpen&&<p className="text-center text-sm text-muted-foreground">Le richieste non sono disponibili in questo momento.</p>}
    </form>}
    {stage==='review'&&<div id="santa-review" tabIndex={-1} className="glass-strong mt-7 scroll-mt-24 rounded-[2rem] p-6 shadow-deep outline-none sm:p-8">
     <p className="text-xs font-bold uppercase tracking-widest text-gold">Il riepilogo della sorpresa</p>
@@ -310,7 +310,7 @@ function Babbo(){
     <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-2">
      {([['Referente',form.nome+' '+form.cognome],['Email',form.email],['Telefono',form.telefono],
       ['Domicilio',[form.indirizzo,form.localita,'Piano '+form.piano,form.dettagliAccesso].filter(Boolean).join(' · ')],['Bambini ('+kids.length+')',children.join(' | ')],
-      ['Quando','Vigilia, dalle 19:00 a mezzanotte'],['Offerta proposta',euro(amount)],['Tradizioni e informazioni',form.note||'—']] as const).map(([label,val])=>
+      ['Quando','Vigilia, dalle 19:00 a mezzanotte'],['Offerta facoltativa',amount>0?euro(amount):'Nessuna offerta indicata'],['Tradizioni e informazioni',form.note||'—']] as const).map(([label,val])=>
       <div key={label}><dt className="text-xs uppercase tracking-wider text-muted-foreground">{label}</dt><dd className="mt-1 font-semibold">{val}</dd></div>)}
     </dl>
     {error&&<p role="alert" className="mt-4 text-sm text-red-500">{error}</p>}
@@ -329,7 +329,7 @@ function Babbo(){
      :mailState==='suppressed'
       ?<p role="status" className="mt-4 rounded-xl border border-gold/35 p-3 text-sm">La richiesta è salvata. Durante il collaudo, le email partono soltanto verso gli indirizzi di prova autorizzati.</p>
       :mailState==='failed'||mailState==='uncertain'
-       ?<p role="alert" className="mt-4 rounded-xl border border-gold/35 p-3 text-sm">La richiesta è salvata, ma l’invio della mail non è stato confermato. Non ripetere la prenotazione: per assistenza puoi scrivere a natale@crimonza.org.</p>
+       ?<p role="alert" className="mt-4 rounded-xl border border-gold/35 p-3 text-sm">La richiesta è salvata, ma l’invio della mail non è stato confermato. Non ripetere la prenotazione: per assistenza puoi scrivere a sabina.castronovo@lombardia.cri.it.</p>
        :null}
     <p className="mt-4 text-xs text-muted-foreground">Riferimento: {doneId.slice(0,8).toUpperCase()}</p>
     <button type="button" onClick={again} className="mt-6 rounded-full border hairline-gold px-6 py-3">Invia un’altra richiesta</button>
@@ -342,7 +342,7 @@ function Babbo(){
     <summary className="cursor-pointer font-semibold">{q}</summary>
     <p className="pt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
    </details>)}</div>
-   <p className="mt-7 text-center text-sm text-muted-foreground">Hai ancora una domanda? I nostri aiutanti ti rispondono a <a href="mailto:natale@crimonza.org" className="font-semibold text-gold underline">natale@crimonza.org</a>.</p>
+   <p className="mt-7 text-center text-sm text-muted-foreground">Hai ancora una domanda? I nostri aiutanti ti rispondono a <a href="mailto:sabina.castronovo@lombardia.cri.it" className="font-semibold text-gold underline">sabina.castronovo@lombardia.cri.it</a>.</p>
   </section>
   <section className="mx-auto mt-20 max-w-4xl px-4 pb-6">
    <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border hairline-gold p-5 text-center sm:flex-row sm:text-left">

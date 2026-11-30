@@ -4,7 +4,7 @@
  * Ambiguous provider outcomes remain uncertain and are never retried silently.
  */
 import {supabaseAdmin} from '@/integrations/supabase/client.server';
-import {santaConfirmedEmail,santaRequestEmail,SANTA_SENDER} from './santa-mail';
+import {santaConfirmedEmail,santaRequestEmail,SANTA_SENDER,SANTA_REPLY_TO} from './santa-mail';
 const b64=(s:string)=>btoa(Array.from(new TextEncoder().encode(s),b=>String.fromCharCode(b)).join(''));
 const b64url=(s:string)=>b64(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 type Kind='request'|'confirmed';
@@ -66,7 +66,7 @@ export async function deliverSantaEmail(bookingId:string,kind:Kind):Promise<Resu
  const raw=b64url([
   'From: Croce Rossa Monza Natale <'+SANTA_SENDER+'>',
   'To: <'+b.email+'>',
-  'Reply-To: '+SANTA_SENDER,
+  'Reply-To: '+SANTA_REPLY_TO,
   'Subject: =?UTF-8?B?'+b64(mail.subject)+'?=',
   'Message-ID: <santa-'+id+'@crimonza.org>',
   'MIME-Version: 1.0','Content-Type: text/html; charset="UTF-8"',

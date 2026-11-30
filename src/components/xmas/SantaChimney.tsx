@@ -198,7 +198,7 @@ export function SantaChimneySection() {
               <Link to="/babbo-natale" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3.5 font-semibold text-primary-foreground shadow-deep transition hover:scale-[1.02]">
                 Scopri la visita di Babbo Natale <ArrowRight className="h-4 w-4" />
               </Link>
-              <span className="text-xs text-muted-foreground">Offerta libera a partire da €{SANTA_CONTRIBUTION_EUR}</span>
+              <span className="text-xs text-muted-foreground">Offerta libera e facoltativa</span>
             </div>
           </div>
           <AutoSantaScene mode="teaser" className="mx-auto aspect-[5/6] w-full max-w-[400px]" />

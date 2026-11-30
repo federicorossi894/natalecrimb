@@ -275,7 +275,7 @@ function Organizzatori(){
      {icon:Euro,label:'Donazioni ricevute',value:money(paid)},
      {icon:RouteIcon,label:'Visite assegnate',value:String(assigned)},
      {icon:ShieldCheck,label:'Famiglie che hanno pagato',value:String(actuallyPaid)},
-     {icon:Clock3,label:'Pagamenti in attesa',value:String(awaitingPayment)},
+     {icon:Clock3,label:'Donazioni non ricevute',value:String(awaitingPayment)},
     ].map(k=><article key={k.label} className="glass rounded-2xl p-5">
      <k.icon className="h-5 w-5 text-gold"/><p className="mt-2 font-display text-3xl">{k.value}</p>
      <p className="text-xs text-muted-foreground">{k.label}</p>
@@ -364,7 +364,7 @@ function Organizzatori(){
          b.paymentState==='pagato_online'||b.paymentState==='pagato_bonifico'?'text-green-600':'text-amber-600')}>
          {b.paymentState==='pagato_online'?'Pagato online':b.paymentState==='pagato_bonifico'?
           'Bonifico ricevuto':b.paymentState==='in_verifica'?'Pagamento in verifica':
-          b.status==='confermata'?'Da pagare':'Contributo non ancora richiesto'}
+          b.status==='confermata'?'Donazione non ricevuta':'Contributo non ancora richiesto'}
         </p>
         {b.note&&<p className="mt-1 text-sm text-muted-foreground">Tradizioni e informazioni per Babbo Natale: {b.note}</p>}
         <p className="mt-1 text-sm text-muted-foreground">{b.squadra??'Da assegnare'}{b.teamPosition?' · tappa '+b.teamPosition:''}{b.confirmedTime?' · '+b.confirmedTime:''}</p>
@@ -394,7 +394,7 @@ function Organizzatori(){
      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
       Stai per confermare <strong>{active.length} visite</strong>. Ogni famiglia riceverà una email
       con l’orario, la possibile variazione di circa 15 minuti e le istruzioni per
-      versare l’offerta anticipata.
+      effettuare una donazione facoltativa.
      </p>
      <div className="mt-5 grid grid-cols-2 gap-2">
       {board.teams.map(t=><div key={t.id} className="rounded-xl border p-3 text-sm">
@@ -457,7 +457,7 @@ function Organizzatori(){
       <label className="sm:col-span-2 text-sm font-semibold">Tradizioni e informazioni per Babbo Natale
        <textarea rows={3} className={input} value={edit.note} onChange={e=>change('note',e.target.value)}/></label>
       <label className="text-sm font-semibold">Offerta proposta (€)
-       <input type="number" min="30" className={input} value={edit.quotaOffertaCents/100}
+       <input type="number" min="0" className={input} value={edit.quotaOffertaCents/100}
         onChange={e=>change('quotaOffertaCents',Math.round(Number(e.target.value)*100))}/></label>
       <p className="sm:col-span-2 rounded-xl bg-secondary p-3 text-sm text-muted-foreground">
        Gli incassi non si modificano qui: il pagamento online viene verificato dal provider,

@@ -3,6 +3,7 @@
  */
 import type {SantaBooking} from './santa-planner';
 export const SANTA_SENDER='natale@crimonza.org';
+export const SANTA_REPLY_TO='sabina.castronovo@lombardia.cri.it';
 const SITE='https://natale.crimonza.org';
 const cream='#fffaf0',forest='#173d30',gold='#d9ae62',muted='#586b5f',red='#c8102e';
 const esc=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -47,7 +48,7 @@ function wrap(heroLabel:string,title:string,intro:string,body:string,heroDetail?
  promo()+
  '<tr><td style="background:'+forest+';text-align:center;padding:22px 25px;color:#e0eadd">'+
  '<p style="margin:0 0 6px;font:13px/1.5 Arial;color:#fffaf0">Con affetto, gli aiutanti di Babbo Natale<br>Volontari della Croce Rossa Italiana · Comitato di Monza</p>'+
- '<p style="margin:0;font:12px/1.5 Arial"><a href="'+SITE+'" style="color:'+gold+';text-decoration:none">natale.crimonza.org</a> · <a href="mailto:'+SANTA_SENDER+'" style="color:'+gold+';text-decoration:none">'+SANTA_SENDER+'</a></p>'+
+ '<p style="margin:0;font:12px/1.5 Arial"><a href="'+SITE+'" style="color:'+gold+';text-decoration:none">natale.crimonza.org</a> · <a href="mailto:'+SANTA_REPLY_TO+'" style="color:'+gold+';text-decoration:none">'+SANTA_REPLY_TO+'</a></p>'+
  '</td></tr></table></td></tr></table></body></html>';
 }
 export function santaRequestEmail(b:Pick<SantaBooking,'nome'|'quotaOffertaCents'>){
@@ -55,10 +56,10 @@ export function santaRequestEmail(b:Pick<SantaBooking,'nome'|'quotaOffertaCents'
  p('Ciao <strong>'+esc(b.nome)+'</strong>, la tua richiesta per una visita di Babbo Natale a domicilio nella sera del <strong>24 dicembre</strong> è arrivata ai nostri aiutanti!')+
  '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#f5edd7;border-radius:14px;margin:0 0 23px"><tr><td style="padding:18px 19px;border-left:5px solid #bc8b39">'+
  '<p style="margin:0 0 7px;font:bold 18px/1.4 Georgia,serif;color:'+forest+'">Richiesta ricevuta, sorpresa in preparazione!</p>'+
- '<p style="margin:0;font:14px/1.6 Arial;color:'+forest+'">La visita <strong>non è ancora confermata</strong>. Riceverai una seconda email con la conferma, l’orario e le istruzioni per il pagamento.</p>'+
+ '<p style="margin:0;font:14px/1.6 Arial;color:'+forest+'">La visita <strong>non è ancora confermata</strong>. Riceverai una seconda email con la conferma, l’orario e i dettagli per un’eventuale donazione.</p>'+
  '</td></tr></table>'+
- p('Le visite sono previste indicativamente <strong>dalle 19:00 a mezzanotte</strong>. L’offerta libera che hai scelto è di <strong>'+money(b.quotaOffertaCents)+'</strong>.')+
- p('<strong>Nessun pagamento adesso.</strong> Il contributo andrà versato in anticipo solo dopo la conferma del servizio. Ti suggeriremo il pagamento direttamente sul sito (PayPal o carta e, se disponibili, Apple Pay e Google Pay); resterà possibile il bonifico.')+
+ p('Le visite sono previste indicativamente <strong>dalle 19:00 a mezzanotte</strong>.'+(b.quotaOffertaCents>0?' L’offerta facoltativa che hai indicato è di <strong>'+money(b.quotaOffertaCents)+'</strong>.':''))+
+ p('<strong>Nessun pagamento adesso.</strong> Se desideri sostenere le nostre attività, potrai donare dopo la conferma del servizio. L’offerta è libera e facoltativa; non condiziona la visita.')+
  p('Un piccolo segreto: la sera della Vigilia tieni i regali già incartati <strong>fuori dalla porta</strong> poco prima dell’arrivo. Babbo Natale e i suoi aiutanti penseranno al resto.')+
  '<p style="margin:24px 0;text-align:center">'+button('Scopri il Natale che fa bene',SITE)+'</p>';
  return {from:SANTA_SENDER,subject:'🎅 Abbiamo ricevuto la tua richiesta per Babbo Natale!',
@@ -77,10 +78,10 @@ export function santaConfirmedEmail(b:Pick<SantaBooking,'nome'|'confirmedTime'|'
  '<p style="margin:0 0 7px;font:13px/1.6 Arial;color:'+muted+'">24 dicembre · La Vigilia<br>Orario indicativo, con possibili variazioni di circa 15 minuti.</p>'+
  '<p style="margin:0;font:13px/1.6 Arial;color:'+forest+'">'+esc(address)+'</p>'+
  '</td></tr></table>'+
- '<h2 style="margin:5px 0 10px;font:normal 23px Georgia;color:'+forest+'">Manca solo un piccolo gesto.</h2>'+
- p('La tua offerta di <strong>'+money(b.quotaOffertaCents)+'</strong>, scelta durante la prenotazione, è già impostata sul collegamento di pagamento. Per completare la visita, versa il contributo <strong>in anticipo</strong>. Puoi pagare direttamente sul sito con carta o PayPal (e con Apple Pay o Google Pay, se disponibili). Se vuoi, puoi modificare la cifra con un passaggio in più, senza scendere sotto 30 €.')+
- (safe?'<p style="margin:13px 0 22px;text-align:center">'+button('Completa il contributo sul sito',safe,red)+'</p>':
- p('Riceverai le istruzioni per il pagamento dai nostri organizzatori. Puoi scriverci se preferisci effettuare un bonifico.'))+
+ '<h2 style="margin:5px 0 10px;font:normal 23px Georgia;color:'+forest+'">Se vuoi, un gesto che fa bene.</h2>'+
+ p((b.quotaOffertaCents>0?'La tua offerta di <strong>'+money(b.quotaOffertaCents)+'</strong>, indicata durante la prenotazione, è già impostata e puoi modificarla. ':'')+'Se desideri sostenere le nostre attività, puoi donare con carta, PayPal o bonifico. La donazione è libera e facoltativa: la visita è confermata indipendentemente dal contributo.')+
+ (safe?'<p style="margin:13px 0 22px;text-align:center">'+button('Sostieni le nostre attività',safe,red)+'</p>':
+ p('Se desideri donare, puoi chiedere i dettagli ai nostri organizzatori.'))+
  p('<strong>Preferisci un bonifico?</strong> Apri lo stesso collegamento, scegli «Preferisci fare un bonifico?» e troverai IBAN, beneficiario e causale già riferita alla tua prenotazione.')+
  '<div style="border-top:1px solid #e4e4d5;padding-top:18px">'+
  '<h2 style="margin:0 0 11px;font:normal 22px Georgia;color:'+forest+'">Un aiutino per Babbo Natale</h2>'+
