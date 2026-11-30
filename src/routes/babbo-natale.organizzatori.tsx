@@ -141,10 +141,14 @@ function Organizzatori(){
  const confirmBankTransfer=async(b:SantaBooking)=>{
   if(mode!=='live'||b.status!=='confermata'||busy)return;
   if(!window.confirm('Hai verificato che il bonifico della famiglia '+b.cognome+' sia effettivamente accreditato sul conto CRI?'))return;
-  const reference=window.prompt('Riferimento del bonifico effettivamente verificato (TRN o causale):');
+  const amountInput=window.prompt('Importo effettivamente accreditato (€):',String(b.quotaOffertaCents/100));
+   if(amountInput===null)return;
+   const amountCents=Math.round(Number(amountInput.trim().replace(',','.'))*100);
+   if(!/^\d+(?:[.,]\d{1,2})?$/.test(amountInput.trim())||!Number.isInteger(amountCents)||amountCents<=0||amountCents>100000){setMessage('Importo del bonifico non valido.');return;}
+   const reference=window.prompt('Riferimento del bonifico effettivamente verificato (TRN o causale):');
   if(!reference)return;
   setBusy(true);
-  try{await recordTransfer({data:{id:b.id,reference}});await refresh();setMessage('Bonifico verificato e registrato.');}
+  try{await recordTransfer({data:{id:b.id,reference,amountCents}});await refresh();setMessage('Bonifico verificato e registrato.');}
   catch(e){setMessage(e instanceof Error?e.message:'Bonifico non registrato.');}
   finally{setBusy(false);}
  };

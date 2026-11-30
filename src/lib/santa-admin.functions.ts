@@ -249,11 +249,11 @@ export const santaAdminCancelBooking=createServerFn({method:'POST'})
   return {ok:true as const};
  });
 export const santaAdminRecordTransfer=createServerFn({method:'POST'})
- .inputValidator(d=>z.object({id:z.string().uuid(),reference:z.string().trim().min(3).max(150)}).strict().parse(d))
+ .inputValidator(d=>z.object({id:z.string().uuid(),reference:z.string().trim().min(3).max(150),amountCents:z.number().int().min(1).max(100000)}).strict().parse(d))
  .handler(async({data})=>{
   csrf();const actor=await currentAdmin();
   const result=await(await adminDb()).rpc('santa_record_bank_transfer',
-   {_actor:actor,_id:data.id,_reference:data.reference});
+   {_actor:actor,_id:data.id,_reference:data.reference,_amount_cents:data.amountCents});
   if(result.error)throw new Error('Bonifico non registrato: controlla che sia stato effettivamente accreditato.');
   return {ok:true as const};
  });

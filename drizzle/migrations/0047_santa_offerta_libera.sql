@@ -11,8 +11,8 @@ CREATE OR REPLACE FUNCTION public.santa_change_offerta(
 ) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $edit$
 DECLARE b record; active_mode text; count_attempts integer;
 BEGIN
- IF _amount_cents<0 OR _amount_cents>100000 OR _amount_cents%100<>0
- THEN RAISE EXCEPTION 'Offerta facoltativa: da 0 a 1000 euro, importi in euro interi' USING ERRCODE='22023'; END IF;
+ IF _amount_cents<0 OR _amount_cents>100000
+ THEN RAISE EXCEPTION 'Offerta facoltativa: da 0 a 1000 euro, importi in centesimi' USING ERRCODE='22023'; END IF;
  SELECT b1.* INTO b FROM public.santa_payment_links l
  JOIN public.santa_bookings b1 ON b1.id=l.booking_id
  WHERE l.token=_token FOR UPDATE OF b1;
@@ -74,4 +74,29 @@ END $prepare$;
 REVOKE ALL ON FUNCTION public.santa_prepare_checkout(uuid,text,integer) FROM PUBLIC,anon,authenticated;
 GRANT EXECUTE ON FUNCTION public.santa_prepare_checkout(uuid,text,integer) TO service_role;
 
+CREATE OR REPLACE FUNCTION public.santa_record_bank_transfer(_actor text, _id uuid, _reference text, _amount_cents integer)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+DECLARE b record; active_mode text;
+BEGIN
+ IF NOT EXISTS(SELECT 1 FROM public.santa_admin_allowlist WHERE email=_actor AND enabled)
+ THEN RAISE EXCEPTION 'Not allowed' USING ERRCODE='42501'; END IF;
+ SELECT mode INTO active_mode FROM public.santa_admin_settings WHERE singleton FOR UPDATE;
+ IF active_mode<>'live' THEN RAISE EXCEPTION 'Collaudo: nessun bonifico reale' USING ERRCODE='22023'; END IF;
+ IF _amount_cents IS NULL OR _amount_cents NOT BETWEEN 1 AND 100000 THEN RAISE EXCEPTION 'Importo non valido' USING ERRCODE='22023'; END IF;
+ IF length(trim(_reference))<3 OR length(_reference)>150
+ THEN RAISE EXCEPTION 'Riferimento bonifico obbligatorio' USING ERRCODE='22023'; END IF;
+ SELECT * INTO b FROM public.santa_bookings WHERE id=_id AND mode='live' FOR UPDATE;
+ IF b.id IS NULL OR b.status<>'confermata' OR b.payment_state NOT IN ('da_pagare','non_richiesto') OR b.quota_incassata_cents<>0 OR EXISTS(SELECT 1 FROM public.santa_payment_attempts WHERE booking_id=b.id AND status IN ('creating','pending','paid','uncertain'))
+ THEN RAISE EXCEPTION 'Stato non valido per registrare il bonifico' USING ERRCODE='22023'; END IF;
+ UPDATE public.santa_bookings SET payment_state='pagato_bonifico',payment_method='bonifico',
+  paid_at=now(),payment_reference=_reference,quota_incassata_cents=_amount_cents WHERE id=_id;
+ INSERT INTO public.santa_admin_audit(actor_email,booking_id,action,changed)
+ VALUES(_actor,_id,'bank_transfer_recorded',jsonb_build_object('reference',_reference,'amount_cents',_amount_cents));
+END $function$;
+REVOKE ALL ON FUNCTION public.santa_record_bank_transfer(text,uuid,text,integer) FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.santa_record_bank_transfer(text,uuid,text,integer) TO service_role;
 COMMIT;

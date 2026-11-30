@@ -3,7 +3,6 @@ import { CAMPAIGN } from "@/lib/campaign";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
-import { SANTA_CONTRIBUTION_EUR, SANTA_CONTRIBUTION_NOTE } from "@/lib/santa";
 import { cn } from "@/lib/utils";
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));

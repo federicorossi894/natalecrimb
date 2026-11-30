@@ -47,7 +47,7 @@ const faq=[
  ['Come funziona l’offerta?','L’offerta è libera e facoltativa, senza importo minimo. Dopo la conferma riceverai il link con i dettagli della donazione, se desideri sostenere le nostre attività. La visita non dipende dalla donazione.'],
 ];
 const input='mt-2 w-full rounded-2xl border border-border bg-background/85 px-4 py-3 text-base text-foreground outline-offset-2 focus:outline focus:outline-gold';
-const euro=(n:number)=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const euro=(n:number)=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',maximumFractionDigits:2}).format(n);
 function Babbo(){
  const settings=useServerFn(santaPublicSettings);
  const submitRequest=useServerFn(santaCreateRequest);
@@ -115,7 +115,7 @@ function Babbo(){
    !Number.isInteger(Number(k.eta))||Number(k.eta)<0||Number(k.eta)>120)){
    setError('Per ogni bambino indica nome, cognome ed età in anni. Il soprannome è facoltativo.');return false;
   }
-  if(!Number.isFinite(amount)||!Number.isInteger(amount)||amount<minimum||amount>1000){
+  if(!Number.isFinite(amount)||!/^\d*(?:[.,]\d{0,2})?$/.test(form.offerta.trim())||amount<minimum||amount>1000){
    setError('Inserisci un importo valido tra 0 e 1.000 euro.');return false;
   }
   if(!form.privacy){setError('Prima di proseguire, conferma di aver letto l’informativa sulla privacy.');return false;}
@@ -283,8 +283,8 @@ function Babbo(){
      </div>
      {otherAmount&&<label className="mt-4 block text-sm font-semibold" htmlFor="santa-offerta-libera">
       Inserisci l'importo che preferisci (€)
-      <input id="santa-offerta-libera" className={input} type="number" inputMode="numeric"
-       min={minimum} max={1000} step={1} value={form.offerta}
+      <input id="santa-offerta-libera" className={input} type="number" inputMode="decimal"
+       min={minimum} max={1000} step={0.01} value={form.offerta}
        onChange={e=>change('offerta',e.target.value)} onFocus={e=>e.currentTarget.select()}
        aria-describedby="santa-offerta-minima"/>
      </label>}

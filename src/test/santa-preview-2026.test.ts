@@ -93,7 +93,7 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(page).toContain('Altro importo');
   expect(page).toContain('lg:grid-cols-6');
   expect(page).toContain('Altro importo');
-  expect(page).toContain('inputMode="numeric"');
+  expect(page).toContain('inputMode="decimal"');
   expect(page).not.toContain("row('offerta'");
   expect(page).toContain('Dalle 19:00 a mezzanotte');
   expect(page).toContain('La Vigilia · 24 dicembre');

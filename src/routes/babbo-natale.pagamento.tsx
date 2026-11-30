@@ -51,8 +51,8 @@ function Pagamento(){
  const changeAmount=async()=>{
   if(!info||busy)return;
   const value=Number(amountDraft.trim().replace(',','.'));
-  if(!Number.isInteger(value)||value<0||value>1000){
-   setError('Inserisci un importo in euro interi da 0 a 1.000 €.');return;
+  if(!Number.isFinite(value)||!/^\d+(?:[.,]\d{1,2})?$/.test(amountDraft.trim())||value<0||value>1000){
+   setError('Inserisci un importo valido tra 0 e 1.000 €.');return;
   }
   setBusy(true);setError('');
   try{
@@ -89,10 +89,10 @@ function Pagamento(){
        <p className="mt-1 text-xs text-muted-foreground">{info.amountCents>0?'Offerta indicata nella prenotazione, modificabile prima del pagamento':'Nessuna offerta indicata. Puoi scegliere se e quanto donare.'}</p>
        {canEdit&&!editing&&<button type="button" onClick={()=>{setEditing(true);setError('');}}
         className="mt-4 inline-flex items-center gap-2 rounded-full border border-gold/50 px-4 py-2 text-xs font-semibold text-gold">
-        <Pencil className="h-3.5 w-3.5"/> Modifica importo</button>}
+        <Pencil className="h-3.5 w-3.5"/> {info.amountCents>0?'Modifica importo':'Scegli quanto donare'}</button>}
        {canEdit&&editing&&<div className="mx-auto mt-5 max-w-xs rounded-2xl border border-gold/35 bg-background/85 p-4 text-left">
         <label className="text-sm font-semibold" htmlFor="santa-edit-amount">Nuova offerta (€)</label>
-        <input id="santa-edit-amount" type="number" inputMode="numeric" min={0} max={1000} step={1}
+        <input id="santa-edit-amount" type="number" inputMode="decimal" min={0} max={1000} step={0.01}
          value={amountDraft} onChange={e=>setAmountDraft(e.target.value)}
          className="mt-2 w-full rounded-xl border border-border bg-background px-4 py-3 text-base"/>
         <p className="mt-2 text-xs text-muted-foreground">Offerta libera e facoltativa. Non modificabile dopo l’avvio del pagamento.</p>
