@@ -467,6 +467,27 @@ describe("Mock-only pre-live hardening", () => {
       "verify-webhook-signature",
     ]);
   });
+  it("verified Santa approval captures and settles exclusively against the Santa ledger", async () => {
+    db.from.mockImplementation((table:string) => {
+      const q: Record<string,unknown> = {};
+      for(const method of ["select","eq"])q[method]=vi.fn(()=>q);
+      q["maybeSingle"]=vi.fn(async()=>({data:table==="santa_payment_attempts"?
+        {...d,booking_id:"booking-1",capture_claimed_at:null}:null,error:null}));
+      q["single"]=vi.fn(async()=>({data:{mode:"live",online_checkout_enabled:true},error:null}));
+      return q;
+    });
+    db.rpc.mockImplementation(async(name:string)=>{
+      if(name==="santa_claim_capture"){if(claimed)return {data:false};claimed=true;return {data:true};}
+      if(name==="santa_settle_online_payment")return {data:true};
+      throw new Error("Unexpected RPC "+name);
+    });
+    await handlePaypalWebhook(webhook());
+    expect(captures()).toHaveLength(1);
+    expect(db.rpc).toHaveBeenCalledWith("santa_settle_online_payment",{
+      _attempt:id,_provider_id:"order-1",_payment_id:"capture-1",_amount_cents:500,_currency:"EUR"
+    });
+    expect(db.rpc.mock.calls.some(([name])=>name==="confirm_live_donation")).toBe(false);
+  });
   it("official approval reversal reads an order, never a capture or POST capture", async () => {
     const implementation = fetchMock.getMockImplementation();
     fetchMock.mockImplementation(async (...args) =>

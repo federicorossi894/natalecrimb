@@ -8,8 +8,8 @@ const owner=(email:string,confirmed=true)=>({supabase:{auth:{getUser:vi.fn(async
   id:"owner",email,email_confirmed_at:confirmed?"2026-11-10":null
 }},error:null}))}},userId:"owner"});
 const demo=CAMPAIGN.demo;
-beforeEach(()=>{CAMPAIGN.demo=true;mocks.url="https://natale.crimonza.org/_serverFn/qa";});
-afterEach(()=>{CAMPAIGN.demo=demo;});
+beforeEach(()=>{vi.spyOn(Date,"now").mockReturnValue(Date.parse("2026-11-14T12:00:00Z"));CAMPAIGN.demo=true;mocks.url="https://natale.crimonza.org/_serverFn/qa";});
+afterEach(()=>{CAMPAIGN.demo=demo;vi.restoreAllMocks();});
 it("permits exactly the confirmed individual CRI QA account on the official domain",async()=>{
   await expect(requirePaymentQa(owner("federico.rossi@crimonza.org"))).resolves.toBe("owner");
   await expect(requirePaymentQa(owner("natale@crimonza.org"))).resolves.toBe("owner");
@@ -24,5 +24,10 @@ it("rejects all preview or forged domains",async()=>{
 });
 it("locks closed when the public site is no longer DEMO",async()=>{
   CAMPAIGN.demo=false;
+  await expect(requirePaymentQa(owner("federico.rossi@crimonza.org"))).rejects.toThrow("chiuso");
+});
+
+it("locks closed after the real QA expiry even in DEMO",async()=>{
+  vi.spyOn(Date,"now").mockReturnValue(Date.parse("2026-11-16T00:00:00Z"));
   await expect(requirePaymentQa(owner("federico.rossi@crimonza.org"))).rejects.toThrow("chiuso");
 });

@@ -24,11 +24,13 @@ const request = () =>
   });
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.spyOn(Date,"now").mockReturnValue(Date.parse("2026-11-14T12:00:00Z"));
   mocks.active.mockResolvedValue(false);
   CAMPAIGN.demo = true;
   CAMPAIGN.livePayments = false;
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   CAMPAIGN.demo = true;
   CAMPAIGN.livePayments = false;
 });
@@ -59,4 +61,12 @@ it("ready live processing errors request retry, not a false acknowledgment", asy
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain("private");
   }
+});
+
+it("acknowledges without processing after the real QA expiry",async()=>{
+  vi.spyOn(Date,"now").mockReturnValue(Date.parse("2026-11-16T00:00:00Z"));
+  mocks.active.mockResolvedValue(true);
+  for(const handler of routes)expect((await handler({request:request()})).status).toBe(204);
+  expect(mocks.paypal).not.toHaveBeenCalled();
+  expect(mocks.sumup).not.toHaveBeenCalled();
 });

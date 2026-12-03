@@ -55,8 +55,8 @@ describe('Shared tree layout',()=>{
 import { SANTA_CONTRIBUTION_EUR, santaBookingSchema, emptySantaForm } from '@/lib/santa';
 describe('Babbo Natale demo booking', () => {
   const valid = { ...emptySantaForm(), nome: 'Giulia', cognome: 'Rossi', email: 'giulia@esempio.it', telefono: '333 1234567', indirizzo: 'Via Italia 10', bambini: '2', fascia: 'Indifferente', demo: true };
-  it('proposes an indicative €30 contribution per family', () => {
-    expect(SANTA_CONTRIBUTION_EUR).toBe(30);
+  it('supports a completely optional contribution with no mandatory minimum', () => {
+    expect(SANTA_CONTRIBUTION_EUR).toBe(0);
   });
   it('accepts an adult booking with optional child names and notes left empty', () => {
     expect(santaBookingSchema.safeParse(valid).success).toBe(true);

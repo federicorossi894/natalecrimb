@@ -217,13 +217,14 @@ export const santaCheckCheckout=createServerFn({method:'POST'})
 /** Called only after the existing PayPal webhook signature is verified.
  * Foreign orders never trigger provider reads or captures. */
 export async function reconcileSantaPaypalOrder(orderId:string,approved:boolean){
+ const {data:attempt,error}=await db.from('santa_payment_attempts').select('id')
+  .eq('provider','paypal').eq('provider_id',orderId).maybeSingle();
+ if(error)throw new Error('Registro Babbo Natale non disponibile.');
+ if(!attempt)return;
  const {data:cfg,error:cfgError}=await db.from('santa_admin_settings')
   .select('mode,online_checkout_enabled').eq('singleton',true).single();
  if(cfgError)throw new Error('Registro Babbo Natale non disponibile.');
  if(cfg?.mode!=='live'||!cfg.online_checkout_enabled||!CAMPAIGN.livePayments)return;
- const {data:attempt,error}=await db.from('santa_payment_attempts').select('id')
-  .eq('provider','paypal').eq('provider_id',orderId).maybeSingle();
- if(error)throw new Error('Registro Babbo Natale non disponibile.');
  if(attempt)await reconcileSantaAttempt(attempt.id,approved);
 }
 export async function syncSantaPendingPayments(){
