@@ -240,6 +240,42 @@ export const santaAdminConfirmPlanning=createServerFn({method:'POST'})
   }
   return {confirmed:ids.length,delivery:counts};
  });
+/** Explicit operator retry: only queued or definitively failed mail.
+ * Accepted, sending and uncertain deliveries never get resent automatically. */
+export const santaAdminRetryMail=createServerFn({method:'POST'}).handler(async()=>{
+ csrf();const actor=await currentAdmin(),db=await adminDb();
+ const {data:config,error:configError}=await db.from('santa_admin_settings')
+  .select('mode').eq('singleton',true).single();
+ if(configError||config?.mode!=='live')throw new Error('Invio disponibile solo in modalità reale.');
+ const {data:rows,error}=await db.from('santa_mail_outbox')
+  .select('id,booking_id,kind,state').eq('mode','live').in('state',['queued','failed'])
+  .limit(16);
+ if(error)throw new Error('Registro email non disponibile.');
+ const {deliverSantaEmail}=await import('./santa-mail.server');
+ const counts={accepted:0,failed:0,uncertain:0,skipped:0};
+ for(let i=0;i<(rows??[]).length;i+=4){
+  const batch=(rows??[]).slice(i,i+4) as Array<{id:string;booking_id:string;kind:'request'|'confirmed';state:string}>;
+  const results=await Promise.allSettled(batch.map(async row=>{
+   if(row.state==='failed'){
+    const reset=await db.from('santa_mail_outbox').update({state:'queued',claimed_at:null,message_id:null})
+     .eq('id',row.id).eq('state','failed').select('id').maybeSingle();
+    if(reset.error)return 'uncertain';
+    if(!reset.data)return 'already_processed';
+   }
+   return deliverSantaEmail(row.booking_id,row.kind);
+  }));
+  for(const result of results){
+   if(result.status==='rejected'||result.value==='uncertain')counts.uncertain++;
+   else if(result.value==='accepted')counts.accepted++;
+   else if(result.value==='failed')counts.failed++;
+   else counts.skipped++;
+  }
+ }
+ const {count,error:countError}=await db.from('santa_mail_outbox')
+  .select('id',{count:'exact',head:true}).eq('mode','live').in('state',['sending','uncertain']);
+ await db.from('santa_admin_audit').insert({actor_email:actor,action:'mail_retry',changed:counts});
+ return {...counts,needsReview:countError?null:count??0};
+});
 export const santaAdminCancelBooking=createServerFn({method:'POST'})
  .inputValidator(d=>z.object({id:z.string().uuid()}).strict().parse(d))
  .handler(async({data})=>{

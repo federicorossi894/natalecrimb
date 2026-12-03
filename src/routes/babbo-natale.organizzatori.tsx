@@ -11,7 +11,7 @@ import {santaXlsx} from '@/lib/santa-xlsx';
 import {santaAddress,santaChildrenLines} from '@/lib/santa-family';
 import type {SantaChild} from '@/lib/santa-planner';
 import {santaAdminLogin,santaAdminMe,santaAdminLogout,santaAdminList,
- santaAdminBoardSave,santaAdminUpdate,santaAdminLocate,santaAdminConfirmPlanning,santaAdminCancelBooking,santaAdminRecordTransfer,santaAdminSyncPayments} from '@/lib/santa-admin.functions';
+ santaAdminBoardSave,santaAdminUpdate,santaAdminLocate,santaAdminConfirmPlanning,santaAdminCancelBooking,santaAdminRecordTransfer,santaAdminSyncPayments,santaAdminRetryMail} from '@/lib/santa-admin.functions';
 
 export const Route=createFileRoute('/babbo-natale/organizzatori')({
  staticData:{sitemap:false},
@@ -29,7 +29,7 @@ function Organizzatori(){
   saveBoard=useServerFn(santaAdminBoardSave),update=useServerFn(santaAdminUpdate),
   locate=useServerFn(santaAdminLocate),confirmPlan=useServerFn(santaAdminConfirmPlanning),
   cancelBooking=useServerFn(santaAdminCancelBooking),recordTransfer=useServerFn(santaAdminRecordTransfer),
-  syncPayments=useServerFn(santaAdminSyncPayments);
+  syncPayments=useServerFn(santaAdminSyncPayments),retryMail=useServerFn(santaAdminRetryMail);
  const [auth,setAuth]=useState<LoginState>('loading');
  const [email,setEmail]=useState(''),[password,setPassword]=useState('');
  const [user,setUser]=useState(''),[error,setError]=useState('');
@@ -125,7 +125,7 @@ function Organizzatori(){
    const result=await confirmPlan({data:{version:boardVersion}});
    setConfirmOpen(false);await refresh();
    setMessage('Planning confermato: '+result.confirmed+' visite. Email accettate: '+
-    result.delivery.accepted+'; non inviate nel collaudo: '+result.delivery.suppressed+
+    result.delivery.accepted+(mode==='demo'?'; non inviate nel collaudo: '+result.delivery.suppressed:'')+
     '; da controllare: '+(result.delivery.failed+result.delivery.uncertain)+'.');
   }catch(e){setError(e instanceof Error?e.message:'Impossibile confermare il planning.');}
   finally{setBusy(false);}
@@ -157,6 +157,16 @@ function Organizzatori(){
   try{const result=await syncPayments();await refresh();
    setMessage('Controllati '+result.checked+' pagamenti in attesa; verificati '+result.paid+' nuovi incassi.');
   }catch(e){setMessage(e instanceof Error?e.message:'Controllo pagamenti non disponibile.');}
+  finally{setBusy(false);}
+ };
+ const recoverEmails=async()=>{
+  if(busy||mode!=='live')return;
+  if(!window.confirm('Inviare solo le email in attesa o con invio sicuramente non riuscito? Le email già accettate o in verifica non saranno duplicate.'))return;
+  setBusy(true);setMessage('');
+  try{const r=await retryMail();
+   setMessage('Email accettate: '+r.accepted+'; non riuscite: '+r.failed+
+    '; da verificare prima di un eventuale nuovo invio: '+(r.needsReview??'non disponibile')+'.');
+  }catch(e){setMessage(e instanceof Error?e.message:'Controllo invii non disponibile.');}
   finally{setBusy(false);}
  };
  const saveDetails=async()=>{
@@ -351,6 +361,9 @@ function Organizzatori(){
     <div className="flex flex-wrap items-center justify-between gap-3">
      <div><h2 className="font-display text-3xl">Dettagli delle prenotazioni</h2>
       <p className="mt-2 text-sm text-muted-foreground">Pagamenti e dati delle famiglie, visibili soltanto agli organizzatori.</p></div>
+     {mode==='live'&&<button type="button" disabled={busy} onClick={()=>void recoverEmails()}
+      className="inline-flex items-center gap-2 rounded-full border border-gold px-4 py-2 text-sm font-semibold text-gold">
+      <RefreshCw className="h-4 w-4"/> Recupera email non inviate</button>}
      {planningConfirmed&&<button type="button" disabled={busy} onClick={()=>void verifyPayments()}
       className="inline-flex items-center gap-2 rounded-full border border-gold px-4 py-2 text-sm font-semibold text-gold">
       <RefreshCw className="h-4 w-4"/> Verifica pagamenti</button>}

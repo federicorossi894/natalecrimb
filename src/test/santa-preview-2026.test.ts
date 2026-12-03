@@ -45,7 +45,11 @@ describe('Babbo Natale — bank transfer and selected amount',()=>{
   expect(template.html.replace(/\u00a0/g,' ')).toContain('50,00 €');
   expect(template.html).toContain('già impostata');
   expect(template.html).toContain('libera e facoltativa');
-  expect(santaConfirmedEmail({...make(1),quotaOffertaCents:0,confirmedTime:'20:30'}).html).toContain('indipendentemente dal contributo');
+  const liveLink='https://natale.crimonza.org/babbo-natale/pagamento?token=00000000-0000-4000-8000-000000000001';
+  const zero=santaConfirmedEmail({...make(1),quotaOffertaCents:0,confirmedTime:'20:30'},liveLink);
+  expect(zero.html).toContain('indipendentemente dal contributo');
+  expect(zero.html).toContain(liveLink);
+  expect(zero.html).toContain('Sostieni le nostre attività');
   const page=readFileSync('src/routes/babbo-natale.pagamento.tsx','utf8');
   const server=readFileSync('src/lib/santa-payment.functions.ts','utf8');
   const sql=readFileSync('drizzle/migrations/0047_santa_offerta_libera.sql','utf8');
@@ -271,3 +275,15 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(santaOriginAllowed(null)).toBe(false);
  });
 });
+
+ it('reconciles approved Santa PayPal orders only after webhook verification and never retries ambiguous emails',()=>{
+  const pay=readFileSync('src/lib/payments.server.ts','utf8');
+  const santa=readFileSync('src/lib/santa-payment.functions.ts','utf8');
+  const admin=readFileSync('src/lib/santa-admin.functions.ts','utf8');
+  expect(pay.indexOf('verification_status !== "SUCCESS"')).toBeLessThan(pay.indexOf('await reconcileSantaPaypalOrder'));
+  expect(pay).toContain('!qaMode && (approved || event.event_type === "PAYMENT.CAPTURE.COMPLETED")');
+  expect(santa).toContain(".eq('provider','paypal').eq('provider_id',orderId)");
+  expect(santa).toContain('if(attempt)await reconcileSantaAttempt(attempt.id,approved)');
+  expect(admin).toContain(".in('state',['queued','failed'])");
+  expect(admin).toContain(".eq('state','failed')");
+ });

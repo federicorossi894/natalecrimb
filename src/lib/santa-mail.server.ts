@@ -15,16 +15,18 @@ export async function deliverSantaEmail(bookingId:string,kind:Kind):Promise<Resu
   .update({state:'sending',claimed_at:new Date().toISOString()})
   .eq('booking_id',bookingId).eq('kind',kind).eq('state','queued')
   .select('id,mode').maybeSingle();
- if(claimError||!claim)return 'already_processed';
+ if(claimError)return 'uncertain';
+ if(!claim)return 'already_processed';
  const finish=async(state:Result,messageId?:string)=>{
-  await db.from('santa_mail_outbox').update({state,message_id:messageId??null})
+  const {error}=await db.from('santa_mail_outbox').update({state,message_id:messageId??null})
    .eq('id',claim.id).eq('state','sending');
-  return state;
+  return error?'uncertain':state;
  };
  const {data:b,error:readError}=await db.from('santa_bookings')
   .select('id,mode,status,nome,cognome,email,indirizzo,localita,piano,dettagli_accesso,quota_offerta_cents,confirmed_time')
   .eq('id',bookingId).maybeSingle();
  if(readError||!b)return finish('failed');
+ if(b.status==='annullata'||(kind==='request'&&b.status!=='richiesta'))return finish('suppressed');
  if(kind==='confirmed'&&(b.status!=='confermata'&&b.status!=='completata'||!b.confirmed_time))
   return finish('suppressed');
  if(b.mode!==claim.mode)return finish('failed');

@@ -428,7 +428,15 @@ export async function handlePaypalWebhook(request: Request, qaMode = false) {
     .eq("provider_id", orderId)
     .maybeSingle();
   if (error) throw new Error("Registro non disponibile.");
-  if (!data) return;
+  if (!data) {
+    // The shared PayPal app also processes Santa contributions. Only a verified
+    // webhook and a persisted Santa order can invoke its independent ledger.
+    if (!qaMode && (approved || event.event_type === "PAYMENT.CAPTURE.COMPLETED")) {
+      const { reconcileSantaPaypalOrder } = await import("./santa-payment.functions");
+      await reconcileSantaPaypalOrder(orderId, approved);
+    }
+    return;
+  }
   if (qaMode) {
     const {data:permit,error:permitError}=await supabaseAdmin.from("natale_payment_qa_2026")
       .select("provider").eq("donation_id",data.id).eq("provider","paypal").maybeSingle();
