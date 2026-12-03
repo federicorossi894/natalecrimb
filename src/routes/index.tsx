@@ -3,7 +3,7 @@ import { ONLINE_GIFT, ONLINE_OPTIONS } from "@/lib/site-experience";
 import { CAMPAIGN } from "@/lib/campaign";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight, CalendarDays, Gift, Award, Store } from "lucide-react";
+import { ArrowRight, CalendarDays, Gift, Award, Store, Heart, MapPin } from "lucide-react";
 import hero from "@/assets/hero-piazza.jpg";
 import { Shell } from "@/components/xmas/Shell";
 import { Snow } from "@/components/xmas/Snow";
@@ -34,7 +34,69 @@ function GiftOpening({ onDone }: { onDone: () => void }) {
   );
 }
 
+
+// Midnight in Monza at the end of 6 December 2026 (CET).
+const REGALO_SOSPESO_END = Date.parse("2026-12-07T00:00:00+01:00");
+
+function useRegaloSospesoVisible() {
+  const [visible, setVisible] = useState(() => Date.now() < REGALO_SOSPESO_END);
+  useEffect(() => {
+    const remaining = REGALO_SOSPESO_END - Date.now();
+    setVisible(remaining > 0);
+    if (remaining <= 0) return;
+    const timeout = window.setTimeout(() => setVisible(false), remaining);
+    return () => window.clearTimeout(timeout);
+  }, []);
+  return visible;
+}
+
+function RegaloSospeso() {
+  return (
+    <section id="regalo-sospeso" aria-labelledby="regalo-sospeso-title" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-6 sm:pt-10">
+      <div className="relative isolate overflow-hidden rounded-[2rem] border border-gold/40 bg-gradient-to-br from-[#fff5e5] to-[#f9e4d5] p-6 text-[#35251f] shadow-deep sm:p-10">
+        <Gift className="pointer-events-none absolute -right-8 -top-12 -z-10 h-56 w-56 rotate-12 text-[#aa172b]/[0.07]" aria-hidden />
+        <div className="grid items-center gap-7 md:grid-cols-[1.15fr_1fr] md:gap-10">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-[#a7192c] px-3 py-1.5 text-xs font-semibold uppercase tracking-widest text-white">
+              <CalendarDays className="h-4 w-4" aria-hidden /> Domenica 6 dicembre
+            </p>
+            <h2 id="regalo-sospeso-title" className="mt-4 font-display text-4xl leading-tight text-[#a7192c] sm:text-5xl">Il Regalo Sospeso</h2>
+            <p className="mt-2 font-display text-xl sm:text-2xl">Un piccolo gesto, un grande sorriso.</p>
+            <p className="mt-3 max-w-lg text-sm leading-relaxed sm:text-base">Domenica porta un regalo alla Casetta di Natale di CRI Monza: un pensiero per chi sta vivendo un momento di difficoltà, per regalare calore, gioia e un sorriso.</p>
+            <p className="mt-4 flex items-start gap-2 text-sm font-semibold">
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[#a7192c]" aria-hidden />
+              Piazza San Paolo, Monza · accanto alla giostra
+            </p>
+            <Link to="/casetta" className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#a7192c] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#851323] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#a7192c]">
+              Scopri la Casetta <ArrowRight className="h-4 w-4" aria-hidden />
+            </Link>
+          </div>
+          <div className="rounded-3xl border border-[#a7192c]/15 bg-white/60 p-5 sm:p-6">
+            <h3 className="font-display text-2xl text-[#a7192c]">Cosa puoi donare?</h3>
+            <ul className="mt-4 grid grid-cols-2 gap-3">
+              {[
+                { icon: "🧸", label: "Giocattoli per bambini" },
+                { icon: "🧣", label: "Sciarpe e cappelli" },
+                { icon: "🧤", label: "Guanti e calze" },
+                { icon: "👕", label: "Tute e felpe" },
+              ].map(({ icon, label }) => (
+                <li key={label} className="flex flex-col gap-1 rounded-2xl bg-white/85 p-3 text-sm font-medium sm:flex-row sm:items-center sm:gap-3">
+                  <span className="text-2xl" aria-hidden>{icon}</span>{label}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 flex items-center gap-2 text-sm font-semibold text-[#a7192c]">
+              <Heart className="h-5 w-5 shrink-0" aria-hidden /> Perché il Natale è per tutti!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Home() {
+  const showRegaloSospeso = useRegaloSospesoVisible();
   const [opening, setOpening] = useState(false);
   const nav = useNavigate();
   const { opening: unwrapping, unwrap } = useUnwrap();
@@ -62,8 +124,15 @@ function Home() {
             </Button>
             <Link to="/albero" className="glass rounded-full px-5 py-4 text-sm font-medium">L'Albero di Monza</Link>
           </div>
+          {showRegaloSospeso && (
+            <a href="#regalo-sospeso" className="mt-5 inline-flex w-fit items-center gap-2 rounded-full border border-gold/40 bg-background/80 px-4 py-2 text-sm font-semibold text-gold backdrop-blur-sm transition hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
+              <Gift className="h-4 w-4" aria-hidden /> 6 dicembre · Regalo Sospeso <ArrowRight className="h-4 w-4" aria-hidden />
+            </a>
+          )}
         </div>
       </section>
+
+      {showRegaloSospeso && <RegaloSospeso />}
 
       <section className="mx-auto max-w-6xl px-4 py-16">
         <p className="text-xs font-semibold uppercase tracking-[0.25em] text-gold">Quattro regali, un gesto solidale</p>
