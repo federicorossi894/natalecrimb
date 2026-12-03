@@ -22,7 +22,7 @@ beforeAll(async () => {
 afterAll(async()=>{await db?.close();});
 it('confirms a real-mode request with zero optional contribution and one private link; payment remains separate',async()=>{
  await db.query(`INSERT INTO public.santa_bookings(id,mode,nome,cognome,email,telefono,indirizzo,localita,bambini,quota_offerta_cents,privacy_accepted_at,request_id,client_key,squadra,team_position,piano)
- VALUES($1,'live','Test','Tecnico','qa@example.invalid','3330000000','Via Test 1','Monza',ARRAY['Test Tecnico'],0,now(),gen_random_uuid(),'test-only','Squadra A',1,'0')`,[id]);
+ VALUES($1,'live','Test','Tecnico','qa@example.invalid','3330000000','Via Test 1','Monza',ARRAY['Test Tecnico'],0,now(),gen_random_uuid(),repeat('a',64),'Squadra A',1,'0')`,[id]);
  const queued=()=>db.query<{kind:string;state:string}>('SELECT kind,state FROM public.santa_mail_outbox WHERE booking_id=$1 ORDER BY kind',[id]);
  expect((await queued()).rows).toEqual([{kind:'request',state:'queued'}]);
  const cfg=await db.query<{board_version:number}>('SELECT board_version FROM public.santa_admin_settings WHERE singleton');
