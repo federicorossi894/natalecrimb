@@ -68,6 +68,7 @@ export const santaCreateRequest=createServerFn({method:'POST'})
    .eq('request_id',data.requestId).maybeSingle();
   if(old.data){
    if(old.data.client_key!==key)throw new Error('Richiesta già registrata.');
+   if(old.data.mode==='live')await import('./santa-admin-notice.server').then(m=>m.deliverSantaAdminNotice(old.data.id)).catch(()=>undefined);
    return {id:old.data.id as string,mode:old.data.mode as SantaMode};
   }
   const {data:booking,error}=await client.from('santa_bookings').insert({
@@ -89,7 +90,10 @@ export const santaCreateRequest=createServerFn({method:'POST'})
    // Rare concurrent duplicate: do not produce a second request.
    const retry=await client.from('santa_bookings').select('id,mode,client_key')
     .eq('request_id',data.requestId).maybeSingle();
-   if(retry.data?.client_key===key)return {id:retry.data.id as string,mode:retry.data.mode as SantaMode};
+   if(retry.data?.client_key===key){
+    if(retry.data.mode==='live')await import('./santa-admin-notice.server').then(m=>m.deliverSantaAdminNotice(retry.data.id)).catch(()=>undefined);
+    return {id:retry.data.id as string,mode:retry.data.mode as SantaMode};
+   }
    throw new Error('La richiesta non è stata registrata. Riprova.');
   }
   const {deliverSantaEmail}=await import('./santa-mail.server');
@@ -97,6 +101,8 @@ export const santaCreateRequest=createServerFn({method:'POST'})
   const [delivery] = await Promise.allSettled([
    deliverSantaEmail(booking.id,'request'),
    locateSantaBooking(booking.id),
+   // A failed internal alert must never undo a saved booking or disrupt the family confirmation.
+   booking.mode==='live'?import('./santa-admin-notice.server').then(m=>m.deliverSantaAdminNotice(booking.id)):Promise.resolve('suppressed'),
   ]);
   // "accepted" means Gmail accepted the message, not final mailbox delivery.
   const mailState=delivery.status==='fulfilled'?delivery.value:'uncertain';

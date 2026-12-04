@@ -3,6 +3,7 @@ import {getCookie,setCookie,deleteCookie,getRequestHeader} from '@tanstack/react
 import {z} from 'zod';
 import {b64url,sha256Hex,verifyPassword} from './volunteer-auth';
 import {santaOriginAllowed} from './santa-security';
+import {santaLinkHash,SANTA_LINK_PATTERN,SANTA_NOTICE_RECIPIENT,SANTA_NOTICE_ORIGIN} from './santa-admin-link';
 import type {SantaBooking,SantaMode,SantaStatus,SantaTeamId} from './santa-planner';
 
 const COOKIE='cri_santa_admin';
@@ -68,6 +69,33 @@ export const santaAdminLogin=createServerFn({method:'POST'})
   if(session.error)return {ok:false as const,error:'Impossibile aprire la sessione.'};
   setCookie(COOKIE,token,cookieOptions);
   return {ok:true as const,email:data.email};
+ });
+/** Consume one email credential atomically, then issue an ordinary independent session. */
+export const santaAdminMailLogin=createServerFn({method:'POST'})
+ .inputValidator(d=>z.object({token:z.string().regex(SANTA_LINK_PATTERN)}).strict().parse(d))
+ .handler(async({data})=>{
+  if(getRequestHeader('origin')!==SANTA_NOTICE_ORIGIN)throw new Error('Apri il link sul sito ufficiale.');
+  const db=await adminDb();
+  const invalid={ok:false as const,error:'Link scaduto o già utilizzato. Accedi con email e password.'};
+  const [allow,config]=await Promise.all([
+   db.from('santa_admin_allowlist').select('enabled').eq('email',SANTA_NOTICE_RECIPIENT).maybeSingle(),
+   db.from('santa_admin_settings').select('mode').eq('singleton',true).maybeSingle(),
+  ]);
+  if(allow.error||config.error||!allow.data?.enabled||config.data?.mode!=='live')return invalid;
+  // One DELETE...RETURNING wins even when two browsers redeem concurrently.
+  const used=await db.from('santa_admin_sessions').delete()
+   .eq('token_hash',await santaLinkHash(data.token)).eq('email',SANTA_NOTICE_RECIPIENT)
+   .gt('expires_at',new Date().toISOString()).select('email').maybeSingle();
+  if(used.error||!used.data)return invalid;
+  const token=b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const session=await db.from('santa_admin_sessions').insert({
+   token_hash:await sha256Hex(token),email:SANTA_NOTICE_RECIPIENT,
+   expires_at:new Date(Date.now()+AGE*1000).toISOString(),
+  });
+  if(session.error)return invalid;
+  setCookie(COOKIE,token,cookieOptions);
+  await db.from('santa_admin_audit').insert({actor_email:SANTA_NOTICE_RECIPIENT,action:'booking_notice_login',changed:{}});
+  return {ok:true as const,email:SANTA_NOTICE_RECIPIENT};
  });
 export const santaAdminMe=createServerFn({method:'GET'}).handler(async()=>{
  try{return {email:await currentAdmin()};}catch{return null;}
@@ -273,8 +301,25 @@ export const santaAdminRetryMail=createServerFn({method:'POST'}).handler(async()
  }
  const {count,error:countError}=await db.from('santa_mail_outbox')
   .select('id',{count:'exact',head:true}).eq('mode','live').in('state',['sending','uncertain']);
- await db.from('santa_admin_audit').insert({actor_email:actor,action:'mail_retry',changed:counts});
- return {...counts,needsReview:countError?null:count??0};
+ // An admin can recover missed/definitively failed internal alerts without
+ // resending accepted or ambiguous ones. The durable claim handles concurrent retries.
+ const notices={accepted:0,failed:0,uncertain:0};
+ const bookings=await db.from('santa_bookings').select('id').eq('mode','live').eq('status','richiesta').limit(250);
+ if(bookings.error)notices.failed++;
+ else{
+  const {deliverSantaAdminNotice}=await import('./santa-admin-notice.server');
+  const ids=(bookings.data??[]).map((b:{id:string})=>b.id) as string[];
+  for(let i=0;i<ids.length;i+=4){
+   const results=await Promise.allSettled(ids.slice(i,i+4).map(id=>deliverSantaAdminNotice(id)));
+   for(const r of results){
+    if(r.status==='rejected'||r.value==='uncertain')notices.uncertain++;
+    else if(r.value==='accepted')notices.accepted++;
+    else if(r.value==='failed')notices.failed++;
+   }
+  }
+ }
+ await db.from('santa_admin_audit').insert({actor_email:actor,action:'mail_retry',changed:{...counts,notices}});
+ return {...counts,needsReview:countError?null:count??0,notices};
 });
 export const santaAdminCancelBooking=createServerFn({method:'POST'})
  .inputValidator(d=>z.object({id:z.string().uuid()}).strict().parse(d))

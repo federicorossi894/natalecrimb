@@ -1,6 +1,6 @@
 import {createFileRoute,Link} from '@tanstack/react-router';
 import {useServerFn} from '@tanstack/react-start';
-import {useEffect,useMemo,useState,type FormEvent, type DragEvent} from 'react';
+import {useEffect,useMemo,useRef,useState,type FormEvent, type DragEvent} from 'react';
 import {Download,LockKeyhole,LogOut,MapPinned,Users,Gift,Euro,RefreshCw,
  Pencil,ArrowUp,ArrowDown,Check,MapPin,Trash2,ShieldCheck,Clock3,Route as RouteIcon} from 'lucide-react';
 import {Shell} from '@/components/xmas/Shell';
@@ -10,7 +10,7 @@ import {SANTA_TEAM_IDS,SANTA_TEAM_COLORS,santaBoard,moveSantaBooking,
 import {santaXlsx} from '@/lib/santa-xlsx';
 import {santaAddress,santaChildrenLines} from '@/lib/santa-family';
 import type {SantaChild} from '@/lib/santa-planner';
-import {santaAdminLogin,santaAdminMe,santaAdminLogout,santaAdminList,
+import {santaAdminLogin,santaAdminMailLogin,santaAdminMe,santaAdminLogout,santaAdminList,
  santaAdminBoardSave,santaAdminUpdate,santaAdminLocate,santaAdminConfirmPlanning,santaAdminCancelBooking,santaAdminRecordTransfer,santaAdminSyncPayments,santaAdminRetryMail} from '@/lib/santa-admin.functions';
 
 export const Route=createFileRoute('/babbo-natale/organizzatori')({
@@ -24,7 +24,7 @@ const money=(c:number)=>new Intl.NumberFormat('it-IT',{style:'currency',currency
 const input='mt-1 w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm';
 type LoginState='loading'|'out'|'in';
 function Organizzatori(){
- const me=useServerFn(santaAdminMe),login=useServerFn(santaAdminLogin),
+ const me=useServerFn(santaAdminMe),login=useServerFn(santaAdminLogin),mailLogin=useServerFn(santaAdminMailLogin),
   logout=useServerFn(santaAdminLogout),list=useServerFn(santaAdminList),
   saveBoard=useServerFn(santaAdminBoardSave),update=useServerFn(santaAdminUpdate),
   locate=useServerFn(santaAdminLocate),confirmPlan=useServerFn(santaAdminConfirmPlanning),
@@ -42,10 +42,30 @@ function Organizzatori(){
  const [message,setMessage]=useState('');
  const [dragId,setDragId]=useState<string|null>(null);
  const [edit,setEdit]=useState<SantaBooking|null>(null);
- useEffect(()=>{let active=true;me().then(result=>{
-  if(!active)return;
-  if(result?.email){setAuth('in');setUser(result.email);}else setAuth('out');
- }).catch(()=>active&&setAuth('out'));return()=>{active=false;};},[me]);
+ // Read the credential only on the client, clear the fragment before exchange,
+ // and preserve the promise across StrictMode effect replays.
+ const mailAccess=useRef<Promise<{ok:boolean;email?:string;error?:string}>|null>(null);
+ useEffect(()=>{let active=true;
+  const token=new URLSearchParams(window.location.hash.slice(1)).get('accesso');
+  if(token!==null){
+   window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+   if(!mailAccess.current)mailAccess.current=mailLogin({data:{token}}).catch(()=>({ok:false,error:'Link non utilizzabile. Accedi con email e password.'}));
+  }
+  const check=async()=>{
+   if(mailAccess.current){
+    const access=await mailAccess.current;
+    if(access.ok&&access.email)return {email:access.email};
+    const existing=await me();
+    if(!existing?.email&&active)setError(access.error??'Link scaduto o già utilizzato.');
+    return existing;
+   }
+   return me();
+  };
+  check().then(result=>{
+   if(!active)return;
+   if(result?.email){setAuth('in');setUser(result.email);}else setAuth('out');
+  }).catch(()=>active&&setAuth('out'));return()=>{active=false;};
+ },[me,mailLogin]);
  const refresh=async()=>{
   try{
    const result=await list();
@@ -165,7 +185,7 @@ function Organizzatori(){
   setBusy(true);setMessage('');
   try{const r=await retryMail();
    setMessage('Email accettate: '+r.accepted+'; non riuscite: '+r.failed+
-    '; da verificare prima di un eventuale nuovo invio: '+(r.needsReview??'non disponibile')+'.');
+    '; da verificare prima di un eventuale nuovo invio: '+(r.needsReview??'non disponibile')+'. Notifiche a Sabina accettate: '+r.notices.accepted+'; da controllare: '+(r.notices.failed+r.notices.uncertain)+'.');
   }catch(e){setMessage(e instanceof Error?e.message:'Controllo invii non disponibile.');}
   finally{setBusy(false);}
  };

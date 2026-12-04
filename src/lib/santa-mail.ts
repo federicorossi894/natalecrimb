@@ -91,3 +91,25 @@ export function santaConfirmedEmail(b:Pick<SantaBooking,'nome'|'confirmedTime'|'
  return {from:SANTA_SENDER,subject:'🎅 La visita di Babbo Natale è confermata!',
   html:wrap('Visita confermata · Vigilia del 24 dicembre','Babbo Natale sta arrivando!','Il giro è pronto. Mancate solo voi!',body,'Alle '+esc(b.confirmedTime))};
 }
+
+/** Internal notice to the already authorized organizer. Minimal family recap. */
+export function santaAdminNoticeEmail(b:{nome:string;cognome:string;localita:string;childrenCount:number;offerCents:number;active:number;pending:number},url:string){
+ if(!/^https:\/\/natale\.crimonza\.org\/babbo-natale\/organizzatori#accesso=[A-Za-z0-9_-]{43}$/.test(url))
+  throw new Error('Link di accesso non valido.');
+ const body=p('Ciao Sabina, è arrivata una nuova richiesta per Babbo Natale a domicilio.')+
+ '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5edd7;border-radius:14px;margin:0 0 20px"><tr><td style="padding:20px">'+
+ p('<strong>Famiglia:</strong> '+esc(b.nome+' '+b.cognome))+
+ p('<strong>Comune:</strong> '+esc(b.localita))+
+ p('<strong>Bambini:</strong> '+b.childrenCount)+
+ p('<strong>Offerta indicata:</strong> '+money(b.offerCents)+' (facoltativa)')+'</td></tr></table>'+
+ p('<strong>Situazione aggiornata:</strong> '+b.active+' richieste attive, di cui '+b.pending+' da confermare.')+
+ '<p style="margin:24px 0;text-align:center">'+button('Apri il gestionale',url,red)+'</p>'+
+ p('Il link è personale, valido 24 ore e utilizzabile una sola volta. Non inoltrarlo. Per tutti i dettagli della famiglia accedi al gestionale.', 'font-size:12px;');
+ return {subject:'🎅 Nuova richiesta Babbo Natale · '+b.active+' richieste attive',
+  html:'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'+
+  '<body style="margin:0;background:#ecefe8;color:'+forest+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:18px 9px">'+
+  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:'+cream+';border-radius:18px">'+
+  '<tr><td style="padding:24px;background:'+forest+';color:#fffaf0"><p style="margin:0;color:'+gold+';font:bold 12px Arial">CRI MONZA · AREA ORGANIZZATORI</p>'+
+  '<h1 style="font:normal 29px Georgia;margin:12px 0 0">Nuova richiesta Babbo Natale</h1></td></tr>'+
+  '<tr><td style="padding:24px">'+body+'</td></tr></table></td></tr></table></body></html>'};
+}
