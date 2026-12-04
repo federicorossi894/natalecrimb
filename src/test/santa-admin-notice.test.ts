@@ -1,5 +1,6 @@
 // @vitest-environment node
 import {describe,it,expect} from 'vitest';
+import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
 import {santaAdminNoticeEmail} from '@/lib/santa-mail';
 import {santaAdminNoticeUrl,santaLinkHash,SANTA_LINK_AGE,SANTA_NOTICE_RECIPIENT} from '@/lib/santa-admin-link';
@@ -45,3 +46,23 @@ describe('Santa booking organizer notice',()=>{
   expect(ui).toContain('window.history.replaceState');
  });
 });
+
+it('atomically consumes a valid link once, rejects ordinary cookie hash and expired links, keeps registry private',async()=>{
+ const db=new PGlite();
+ try{
+  await db.exec('CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;');
+  await db.exec(readFileSync('drizzle/migrations/0038_santa_private_admin_bookings.sql','utf8'));
+  await db.query('INSERT INTO public.santa_admin_allowlist(email,enabled) VALUES($1,true)',[SANTA_NOTICE_RECIPIENT]);
+  const hash=await santaLinkHash(token);
+  await db.query("INSERT INTO public.santa_admin_sessions(token_hash,email,expires_at) VALUES($1,$2,now()+interval '1 hour')",[hash,SANTA_NOTICE_RECIPIENT]);
+  const raw=await db.query('SELECT email FROM public.santa_admin_sessions WHERE token_hash=$1 AND expires_at>now()',[await sha256Hex(token)]);
+  expect(raw.rows).toHaveLength(0);
+  const consume=()=>db.query("DELETE FROM public.santa_admin_sessions WHERE token_hash=$1 AND email=$2 AND expires_at>now() RETURNING email",[hash,SANTA_NOTICE_RECIPIENT]);
+  const consumed=await Promise.all([consume(),consume()]);
+  expect(consumed.map(x=>x.rows.length).sort()).toEqual([0,1]);
+  await db.query("INSERT INTO public.santa_admin_sessions(token_hash,email,created_at,expires_at) VALUES($1,$2,now()-interval '2 hours',now()-interval '1 hour')",[hash,SANTA_NOTICE_RECIPIENT]);
+  expect((await consume()).rows).toHaveLength(0);
+  await db.exec('SET ROLE anon');
+  await expect(db.query('SELECT * FROM public.santa_admin_sessions')).rejects.toThrow('permission denied');
+ }finally{await db.close();}
+},30000);

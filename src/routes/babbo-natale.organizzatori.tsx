@@ -79,12 +79,12 @@ function Organizzatori(){
   try{
    const res=await login({data:{email:email.trim().toLowerCase(),password}});
    setPassword('');
-   if(res.ok){setAuth('in');setUser(res.email);}
+   if(res.ok){mailAccess.current=null;setAuth('in');setUser(res.email);}
    else setError(res.error);
   }catch(e){setError(e instanceof Error?e.message:'Accesso non riuscito. Apri la preview direttamente nel browser.');}
   finally{setBusy(false);}
  };
- const quit=async()=>{try{await logout();}finally{setAuth('out');setRecords([]);setUser('');}};
+ const quit=async()=>{try{await logout();}finally{mailAccess.current=null;setAuth('out');setRecords([]);setUser('');}};
  const board=useMemo(()=>santaBoard(records),[records]);
  const offered=records.filter(b=>b.status!=='annullata').reduce((s,b)=>s+b.quotaOffertaCents,0);
  const paid=records.filter(b=>b.status!=='annullata').reduce((s,b)=>s+b.quotaIncassataCents,0);
