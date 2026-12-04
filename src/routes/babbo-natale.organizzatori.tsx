@@ -36,7 +36,7 @@ function Organizzatori(){
  const [busy,setBusy]=useState(false),[saving,setSaving]=useState(false);
  const [records,setRecords]=useState<SantaBooking[]>([]);
  const [boardVersion,setBoardVersion]=useState(0);
- const [mode,setMode]=useState<'demo'|'live'>('demo');
+ const [mode,setMode]=useState<'demo'|'live'|null>(null);
  const [planningConfirmed,setPlanningConfirmed]=useState(false);
  const [confirmOpen,setConfirmOpen]=useState(false);
  const [message,setMessage]=useState('');
@@ -84,7 +84,7 @@ function Organizzatori(){
   }catch(e){setError(e instanceof Error?e.message:'Accesso non riuscito. Apri la preview direttamente nel browser.');}
   finally{setBusy(false);}
  };
- const quit=async()=>{try{await logout();}finally{mailAccess.current=null;setAuth('out');setRecords([]);setUser('');}};
+ const quit=async()=>{try{await logout();}finally{mailAccess.current=null;setAuth('out');setRecords([]);setUser('');setMode(null);}};
  const board=useMemo(()=>santaBoard(records),[records]);
  const offered=records.filter(b=>b.status!=='annullata').reduce((s,b)=>s+b.quotaOffertaCents,0);
  const paid=records.filter(b=>b.status!=='annullata').reduce((s,b)=>s+b.quotaIncassataCents,0);
