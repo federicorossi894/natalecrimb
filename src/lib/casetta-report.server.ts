@@ -182,13 +182,34 @@ function inventoryHtml(items:CasettaInventoryRow[]){
   '<p style="color:#647267;font-size:12px">Le soglie sono impostate inizialmente a 5 confezioni per prodotto, modificabili su richiesta. Verificare sempre con un conteggio fisico.</p>';
 }
 
+// The checkout ledger records a promotional pair as one priced sale unit.
+ // Reports count physical pieces without changing ledger quantities, revenue or stock.
+type ReportProduct={id:string;label:string;quantity:number;totalCents:number};
+const BOX_PANETTONE='panettone_cartone';
+const PANETTONE_PAIR='promo_panettoni_cartone';
+function physicalPieces(p:ReportProduct){return p.quantity*(p.id===PANETTONE_PAIR?2:1);}
+function piecesLabel(p:ReportProduct){
+ return physicalPieces(p)+' pz'+(p.id===PANETTONE_PAIR?' ('+p.quantity+(p.quantity===1?' coppia)':' coppie)'):'');
+}
+function panettoneBoxSummary(products:ReportProduct[]){
+ const singles=products.find(x=>x.id===BOX_PANETTONE);
+ const promo=products.find(x=>x.id===PANETTONE_PAIR);
+ if(!promo||promo.quantity<=0)return '';
+ const pieces=(singles?.quantity??0)+physicalPieces(promo);
+ const cents=(singles?.totalCents??0)+promo.totalCents;
+ return '<p style="font:13px/1.6 Arial;color:#43594b"><b>Panettoni in scatola complessivi:</b> '+
+  pieces+' pz (di cui '+physicalPieces(promo)+' pz in promozione, '+promo.quantity+
+  (promo.quantity===1?' coppia':' coppie')+'), '+euro(cents)+
+  ' di incasso. La promo è già compresa in questo totale.</p>';
+}
+
 export function reportHtml(r:CasettaReport,audience:Audience,exportUrl?:string,inventory?:CasettaInventoryRow[]){
  const stock=audience==='stock'?
  '<h2 style="margin-top:26px;font-size:19px">Prodotti venduti</h2>'+
  '<table style="width:100%;border-collapse:collapse">'+
  (r.stock.map(p=>'<tr><td style="padding:9px 4px;border-bottom:1px solid #e4e6de">'+esc(p.label)+
  '</td><td style="padding:9px 4px;text-align:right;border-bottom:1px solid #e4e6de"><b>'+
- p.quantity+' pz</b></td></tr>').join('')||'<tr><td>Nessuna vendita</td></tr>')+'</table>'+
+ esc(piecesLabel(p))+'</b></td></tr>').join('')||'<tr><td>Nessuna vendita</td></tr>')+'</table>'+panettoneBoxSummary(r.stock)+
  '<p style="font-size:12px;color:#647267">Quantità vendute, non giacenze di magazzino. Le vendite cartacee prive di orario non compaiono nel grafico orario.</p>'+
  hourlyChart(r):'';
  return frame('<h1 style="font-size:25px;margin-top:0">'+(audience==='finance'?'Riepilogo economico':'Vendite e riassortimento')+
@@ -224,9 +245,7 @@ export function presidentHtml(r:CasettaPresidentSnapshot,exportUrl:string){
  const donations=r.days.reduce((n,x)=>n+x.donationCents,0);
  const max=Math.max(1,...r.days.map(x=>x.totalCents));
  const recent=firstWeek?r.days:r.days.slice(-7);
- const products=r.products.filter(x=>x.quantity>0);
- const leaders=[...products].sort((a,b)=>b.quantity-a.quantity||b.totalCents-a.totalCents).slice(0,5);
- const zero=r.products.filter(x=>x.quantity===0).map(x=>x.label);
+ const ranked=[...r.products].sort((a,b)=>physicalPieces(b)-physicalPieces(a)||b.totalCents-a.totalCents||a.label.localeCompare(b.label,'it'));
  const metrics='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:separate;border-spacing:4px">'+
   '<tr>'+[
    ['Totale registrato',total],['Prodotti',sold],['Donazioni distinte',donations]
@@ -238,19 +257,19 @@ export function presidentHtml(r:CasettaPresidentSnapshot,exportUrl:string){
   [x.totalCents,x.productsCents,x.donationCents].map(c=>'<td align="right" style="padding:9px 5px;border-bottom:1px solid #e5e8df;white-space:nowrap">'+
    (x.noRecords?'<span style="color:#a08062">n.d.</span>':euro(c))+'</td>').join('')+'</tr>').join('');
  const trend=recent.map(x=>'<tr>'+
-  '<td style="width:58px;padding:6px 4px;font:12px Arial;color:#173d30">'+esc(x.date.slice(8)+'/11')+'</td>'+
+  '<td style="width:58px;padding:6px 4px;font:12px Arial;color:#173d30">'+esc(x.date.slice(8)+'/'+x.date.slice(5,7))+'</td>'+
   '<td style="width:65%;padding:6px 7px">'+bar(x.totalCents,max,'#378052')+'</td>'+
   '<td align="right" style="padding:6px 4px;font:12px Arial;white-space:nowrap">'+
   (x.noRecords?'n.d.':euro(x.totalCents))+'</td></tr>').join('');
- const leadersTable=leaders.map(x=>
+ const productsTable=ranked.map(x=>
   '<tr><td style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+esc(x.label)+'</td>'+
-  '<td align="right" style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+x.quantity+' pz</td>'+
+  '<td align="right" style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+esc(piecesLabel(x))+'</td>'+
   '<td align="right" style="padding:9px 5px;border-bottom:1px solid #e5e8df">'+euro(x.totalCents)+'</td></tr>').join('');
  const dailyTitle=firstWeek?'Prima rendicontazione · 21–28 novembre 2026':'Riepilogo della giornata · '+r.periodEnd;
- const leader=leaders[0];
+ const leader=ranked.find(x=>physicalPieces(x)>0);
  const note=(today?.totalCents??0)>0?
   'Nella giornata del '+esc(r.periodEnd)+' risultano incassi registrati per <b>'+euro(today!.totalCents)+'</b>'+
-  (leader?'. Tra i prodotti più richiesti nel periodo, '+esc(leader.label)+' ('+leader.quantity+' pezzi).':'.')
+  (leader?'. Tra i prodotti più richiesti nel periodo, '+esc(leader.label)+' ('+physicalPieces(leader)+' pezzi).':'.')
   : 'Nella giornata del '+esc(r.periodEnd)+' non risultano incassi registrati. Verificare eventuali registri esterni.';
  return frame('<p style="margin:0 0 8px;font:11px Arial;letter-spacing:1.5px;color:#9a682c">RENDICONTAZIONE RISERVATA ALLA PRESIDENZA</p>'+
   '<h1 style="font:normal 27px Georgia,serif;margin:0 0 16px;color:#173d30">'+dailyTitle+'</h1>'+
@@ -266,11 +285,11 @@ export function presidentHtml(r:CasettaPresidentSnapshot,exportUrl:string){
   '<thead><tr style="background:#e8efe7"><th align="left" style="padding:9px 5px">Data</th><th align="right">Totale</th><th align="right">Prodotti</th><th align="right">Donazioni</th></tr></thead>'+
   '<tbody>'+dailyRows+'</tbody></table>'+
   (recent.some(x=>x.noRecords)?'<p style="font:12px/1.6 Arial;color:#766853">n.d. indica una giornata senza movimenti reali registrati nel sistema: non significa che la casetta non abbia venduto.</p>':'')+
-  '<h2 style="font:normal 21px Georgia,serif;margin-top:27px">I prodotti più richiesti</h2>'+
+  '<h2 style="font:normal 21px Georgia,serif;margin-top:27px">Tutti i prodotti venduti</h2>'+
+  '<p style="font:12px/1.6 Arial;color:#56685b">Dal '+esc(r.periodStart.slice(8)+'/'+r.periodStart.slice(5,7))+' al '+esc(r.periodEnd.slice(8)+'/'+r.periodEnd.slice(5,7))+', ordinati per pezzi effettivamente venduti. Sono riportate anche le voci a zero.</p>'+
   '<table role="presentation" cellspacing="0" cellpadding="0" width="100%" style="border-collapse:collapse;font:13px Arial">'+
   '<thead><tr style="background:#e8efe7"><th align="left" style="padding:9px 5px">Prodotto</th><th align="right">Pezzi</th><th align="right">Incasso</th></tr></thead>'+
-  '<tbody>'+leadersTable+'</tbody></table>'+
-  (zero.length?'<p style="font:12px/1.6 Arial;color:#56685b">Non risultano invece vendite registrate per: '+esc(zero.join(', '))+'.</p>':'')+
+  '<tbody>'+productsTable+'</tbody></table>'+panettoneBoxSummary(r.products)+
   '<p style="font:14px/1.7 Arial;margin-top:20px">'+note+'</p>'+
   '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#eef4eb;border:1px solid #d8e4d6;border-radius:12px;margin-top:24px"><tr><td align="center" style="padding:21px">'+
   '<h2 style="font:normal 22px Georgia,serif;margin:0 0 11px;color:#173d30">Il registro completo in Excel</h2>'+

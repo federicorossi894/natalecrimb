@@ -1,6 +1,6 @@
 import {describe,expect,it} from 'vitest';
 import {readFileSync} from 'node:fs';
-import {presidentHtml,type CasettaPresidentSnapshot} from '@/lib/casetta-report.server';
+import {presidentHtml,reportHtml,type CasettaPresidentSnapshot,type CasettaReport} from '@/lib/casetta-report.server';
 const sample:CasettaPresidentSnapshot={
  periodStart:'2026-11-21',periodEnd:'2026-11-28',
  days:[
@@ -60,5 +60,42 @@ describe('report Presidente Casetta 2026',()=>{
   expect(html).toContain('Oggi, 2026-11-29');
   expect(html).toContain('70,00');
   expect(html).toContain('5,00');
+ });
+});
+
+describe('Casetta report completeness and physical promotional units',()=>{
+ const stock=[
+  {id:'tisana_metallo',label:'Tisana metallo',quantity:118,totalCents:94400},
+  {id:'riso_500',label:'Riso 500 g',quantity:89,totalCents:44500},
+  {id:'cioccolatini',label:'Cioccolatini',quantity:67,totalCents:48400},
+  {id:'riso_1kg',label:'Riso sacchetto (1 kg)',quantity:60,totalCents:48000},
+  {id:'biscotti',label:'Biscotti',quantity:56,totalCents:28000},
+  {id:'panettone_cartone',label:'Panettone in scatola',quantity:7,totalCents:9100},
+  {id:'promo_panettoni_cartone',label:'PROMO PANETTONI – 2 in scatola',quantity:3,totalCents:7500},
+  {id:'latta_panettone_pandoro',label:'Panettone in latta',quantity:5,totalCents:8000},
+  {id:'tazza_cri',label:'Tazza CRI',quantity:0,totalCents:0},
+ ];
+ it('shows every catalog row, including outside the top five and zero sales, without doubling income',()=>{
+  const html=presidentHtml({...sample,periodEnd:'2026-12-05',products:stock},'https://natale.crimonza.org/');
+  for(const p of stock)expect(html).toContain(p.label);
+  expect(html).toContain('6 pz (3 coppie)');
+  expect(html).toContain('13 pz (di cui 6 pz in promozione, 3 coppie)');
+  expect(html).toContain('166,00');
+  expect(html).toContain('75,00');
+  expect(html).toContain('0 pz');
+  expect(html).not.toContain('3 pz (3 coppie)');
+  expect(html.indexOf('Panettone in scatola')).toBeLessThan(html.indexOf('PROMO PANETTONI'));
+  expect(html.indexOf('PROMO PANETTONI')).toBeLessThan(html.indexOf('Panettone in latta'));
+ });
+ it('uses physical units in the stock email while keeping inventory balances intact',()=>{
+  const r:CasettaReport={date:'2026-12-05',finance:{totalCents:16600,productsCents:16600,extraDonationCents:0,cashCents:16600,posCents:0,transactions:10,preUseCents:0,preUseUnits:0,preUseGroups:0,unallocatedCents:0},cumulativeCents:16600,cumulativeExtraDonationCents:0,stock:stock.slice(5,7),hourly:[],daily:[]};
+  const html=reportHtml(r,'stock',undefined,[{id:'panettone_cartone',label:'Panettone in scatola',openingQty:66,receivedToday:0,soldToday:13,availableQty:53,thresholdQty:5,status:'ok',preUseSoldToday:0,preUsePending:0}]);
+  expect(html).toContain('6 pz (3 coppie)');
+  expect(html).toContain('13 pz (di cui 6 pz in promozione, 3 coppie)');
+  expect(html).toContain('−13 / +0');
+  expect(html).toContain('>53<');
+  expect(r.stock[1].quantity).toBe(3);
+  expect(r.stock[1].totalCents).toBe(7500);
+  expect(reportHtml(r,'finance')).not.toContain('PROMO PANETTONI');
  });
 });
