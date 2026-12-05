@@ -26,6 +26,7 @@ export type Database = {
           title: string
           visible: boolean
         }
+        ComputedFields: never
         Insert: {
           confirmed?: boolean
           created_at?: string
@@ -59,6 +60,7 @@ export type Database = {
           revoked_at: string | null
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           audience: string
           created_at?: string
@@ -85,6 +87,7 @@ export type Database = {
           product_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           initialized_at?: string | null
           low_stock_threshold?: number
@@ -119,6 +122,7 @@ export type Database = {
           note: string
           product_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delta_qty: number
@@ -147,6 +151,42 @@ export type Database = {
           },
         ]
       }
+      casetta_inventory_physical_counts: {
+        Row: {
+          counted_at: string
+          counted_qty: number
+          external_ref: string
+          id: string
+          product_id: string
+          source_note: string
+        }
+        ComputedFields: never
+        Insert: {
+          counted_at?: string
+          counted_qty: number
+          external_ref: string
+          id?: string
+          product_id: string
+          source_note: string
+        }
+        Update: {
+          counted_at?: string
+          counted_qty?: number
+          external_ref?: string
+          id?: string
+          product_id?: string
+          source_note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "casetta_inventory_physical_counts_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "casetta_products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       casetta_paper_sale_lines: {
         Row: {
           imported_at: string
@@ -160,6 +200,7 @@ export type Database = {
           total_cents: number | null
           unit_price_cents: number
         }
+        ComputedFields: never
         Insert: {
           imported_at?: string
           line_no: number
@@ -169,7 +210,7 @@ export type Database = {
           sale_day: string
           shift: string
           source_note?: string
-          total_cents?: number | null
+          total_cents?: never
           unit_price_cents: number
         }
         Update: {
@@ -181,7 +222,7 @@ export type Database = {
           sale_day?: string
           shift?: string
           source_note?: string
-          total_cents?: number | null
+          total_cents?: never
           unit_price_cents?: number
         }
         Relationships: [
@@ -205,6 +246,7 @@ export type Database = {
           total_cents: number | null
           unit_price_cents: number
         }
+        ComputedFields: never
         Insert: {
           imported_at?: string
           product_id: string
@@ -212,7 +254,7 @@ export type Database = {
           sale_day: string
           source_note?: string
           stock_reconciliation?: string
-          total_cents?: number | null
+          total_cents?: never
           unit_price_cents: number
         }
         Update: {
@@ -222,7 +264,7 @@ export type Database = {
           sale_day?: string
           source_note?: string
           stock_reconciliation?: string
-          total_cents?: number | null
+          total_cents?: never
           unit_price_cents?: number
         }
         Relationships: [
@@ -243,6 +285,7 @@ export type Database = {
           price_cents: number
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           id: string
@@ -269,6 +312,7 @@ export type Database = {
           sent_at: string | null
           state: string
         }
+        ComputedFields: never
         Insert: {
           audience: string
           claim_id?: string | null
@@ -298,6 +342,7 @@ export type Database = {
           sale_id: string
           unit_price_cents: number
         }
+        ComputedFields: never
         Insert: {
           line_total_cents: number
           product_id: string
@@ -348,6 +393,7 @@ export type Database = {
           request_id: string
           total_cents: number
         }
+        ComputedFields: never
         Insert: {
           client_tag: string
           created_at?: string
@@ -390,6 +436,7 @@ export type Database = {
           mode: string
           singleton: boolean
         }
+        ComputedFields: never
         Insert: {
           activation_done?: boolean
           customer_receipts_enabled?: boolean
@@ -424,6 +471,7 @@ export type Database = {
           status: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           client_id: string
@@ -479,6 +527,7 @@ export type Database = {
           x: number
           y: number
         }
+        ComputedFields: never
         Insert: {
           added_by?: string | null
           amount_cents?: number | null
@@ -525,6 +574,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           day: number
           message: string
@@ -551,14 +601,14 @@ export type Database = {
           currency: string
           dedica: string | null
           donor_email_attempts: number
-          donor_email_audit: Json
+          donor_email_audit: NonNullable<Json>
           donor_email_claim: string | null
           donor_email_private: string | null
           donor_email_requested: boolean
           donor_email_state: string
           firma: string | null
           gift_email_attempts: number
-          gift_email_audit: Json
+          gift_email_audit: NonNullable<Json>
           gift_email_claim: string | null
           gift_email_data: Json | null
           gift_email_due_at: string | null
@@ -578,6 +628,7 @@ export type Database = {
           settlement_state: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           access_hash: string
           amount_cents: number
@@ -587,14 +638,14 @@ export type Database = {
           currency?: string
           dedica?: string | null
           donor_email_attempts?: number
-          donor_email_audit?: Json
+          donor_email_audit?: NonNullable<Json>
           donor_email_claim?: string | null
           donor_email_private?: string | null
           donor_email_requested?: boolean
           donor_email_state?: string
           firma?: string | null
           gift_email_attempts?: number
-          gift_email_audit?: Json
+          gift_email_audit?: NonNullable<Json>
           gift_email_claim?: string | null
           gift_email_data?: Json | null
           gift_email_due_at?: string | null
@@ -623,14 +674,14 @@ export type Database = {
           currency?: string
           dedica?: string | null
           donor_email_attempts?: number
-          donor_email_audit?: Json
+          donor_email_audit?: NonNullable<Json>
           donor_email_claim?: string | null
           donor_email_private?: string | null
           donor_email_requested?: boolean
           donor_email_state?: string
           firma?: string | null
           gift_email_attempts?: number
-          gift_email_audit?: Json
+          gift_email_audit?: NonNullable<Json>
           gift_email_claim?: string | null
           gift_email_data?: Json | null
           gift_email_due_at?: string | null
@@ -665,6 +716,7 @@ export type Database = {
           x: number
           y: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dedica?: string | null
@@ -708,6 +760,7 @@ export type Database = {
           provider: string
           webhook_verified_at: string | null
         }
+        ComputedFields: never
         Insert: {
           actor: string
           created_at?: string
@@ -738,6 +791,7 @@ export type Database = {
           recipient_hash: string
           state: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           finished_at?: string | null
@@ -762,6 +816,458 @@ export type Database = {
         }
         Relationships: []
       }
+      santa_admin_allowlist: {
+        Row: {
+          created_at: string
+          email: string
+          enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          enabled?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          enabled?: boolean
+        }
+        Relationships: []
+      }
+      santa_admin_audit: {
+        Row: {
+          action: string
+          actor_email: string
+          booking_id: string | null
+          changed: NonNullable<Json>
+          created_at: string
+          id: number
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email: string
+          booking_id?: string | null
+          changed?: NonNullable<Json>
+          created_at?: string
+          id?: never
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          booking_id?: string | null
+          changed?: NonNullable<Json>
+          created_at?: string
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "santa_admin_audit_actor_email_fkey"
+            columns: ["actor_email"]
+            isOneToOne: false
+            referencedRelation: "santa_admin_allowlist"
+            referencedColumns: ["email"]
+          },
+          {
+            foreignKeyName: "santa_admin_audit_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "santa_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      santa_admin_login_attempts: {
+        Row: {
+          attempted_at: string
+          client_key: string
+          id: number
+          successful: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          attempted_at?: string
+          client_key: string
+          id?: never
+          successful?: boolean
+        }
+        Update: {
+          attempted_at?: string
+          client_key?: string
+          id?: never
+          successful?: boolean
+        }
+        Relationships: []
+      }
+      santa_admin_sessions: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at: string
+          token_hash: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "santa_admin_sessions_email_fkey"
+            columns: ["email"]
+            isOneToOne: false
+            referencedRelation: "santa_admin_allowlist"
+            referencedColumns: ["email"]
+          },
+        ]
+      }
+      santa_admin_settings: {
+        Row: {
+          board_version: number
+          event_day: string
+          min_offerta_cents: number
+          mode: string
+          online_checkout_enabled: boolean
+          password_verifier: string | null
+          planning_confirmed_at: string | null
+          requests_open: boolean
+          singleton: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          board_version?: number
+          event_day?: string
+          min_offerta_cents?: number
+          mode?: string
+          online_checkout_enabled?: boolean
+          password_verifier?: string | null
+          planning_confirmed_at?: string | null
+          requests_open?: boolean
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          board_version?: number
+          event_day?: string
+          min_offerta_cents?: number
+          mode?: string
+          online_checkout_enabled?: boolean
+          password_verifier?: string | null
+          planning_confirmed_at?: string | null
+          requests_open?: boolean
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      santa_bookings: {
+        Row: {
+          bambini: string[]
+          bambini_dettagli: Json | null
+          client_key: string | null
+          cognome: string
+          conferma_mail_stato: string
+          confirmed_time: string | null
+          created_at: string
+          dettagli_accesso: string | null
+          email: string
+          event_day: string
+          geocode_status: string
+          id: string
+          indirizzo: string
+          latitude: number | null
+          localita: string
+          longitude: number | null
+          mode: string
+          nome: string
+          note: string
+          paid_at: string | null
+          payment_method: string | null
+          payment_reference: string | null
+          payment_state: string
+          piano: string | null
+          privacy_accepted_at: string | null
+          quota_incassata_cents: number
+          quota_offerta_cents: number
+          request_id: string | null
+          richiesta_mail_stato: string
+          slot_assegnato: string | null
+          slot_preferito: string
+          squadra: string | null
+          status: string
+          team_position: number | null
+          telefono: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          bambini: string[]
+          bambini_dettagli?: Json | null
+          client_key?: string | null
+          cognome: string
+          conferma_mail_stato?: string
+          confirmed_time?: string | null
+          created_at?: string
+          dettagli_accesso?: string | null
+          email: string
+          event_day?: string
+          geocode_status?: string
+          id?: string
+          indirizzo: string
+          latitude?: number | null
+          localita: string
+          longitude?: number | null
+          mode?: string
+          nome: string
+          note?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_state?: string
+          piano?: string | null
+          privacy_accepted_at?: string | null
+          quota_incassata_cents?: number
+          quota_offerta_cents: number
+          request_id?: string | null
+          richiesta_mail_stato?: string
+          slot_assegnato?: string | null
+          slot_preferito?: string
+          squadra?: string | null
+          status?: string
+          team_position?: number | null
+          telefono: string
+          updated_at?: string
+        }
+        Update: {
+          bambini?: string[]
+          bambini_dettagli?: Json | null
+          client_key?: string | null
+          cognome?: string
+          conferma_mail_stato?: string
+          confirmed_time?: string | null
+          created_at?: string
+          dettagli_accesso?: string | null
+          email?: string
+          event_day?: string
+          geocode_status?: string
+          id?: string
+          indirizzo?: string
+          latitude?: number | null
+          localita?: string
+          longitude?: number | null
+          mode?: string
+          nome?: string
+          note?: string
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          payment_state?: string
+          piano?: string | null
+          privacy_accepted_at?: string | null
+          quota_incassata_cents?: number
+          quota_offerta_cents?: number
+          request_id?: string | null
+          richiesta_mail_stato?: string
+          slot_assegnato?: string | null
+          slot_preferito?: string
+          squadra?: string | null
+          status?: string
+          team_position?: number | null
+          telefono?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      santa_demo_mail_recipients: {
+        Row: {
+          created_at: string
+          email: string
+          enabled: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          enabled?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          enabled?: boolean
+        }
+        Relationships: []
+      }
+      santa_geocode_cache: {
+        Row: {
+          address_key: string
+          latitude: number | null
+          longitude: number | null
+          result: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address_key: string
+          latitude?: number | null
+          longitude?: number | null
+          result: string
+          updated_at?: string
+        }
+        Update: {
+          address_key?: string
+          latitude?: number | null
+          longitude?: number | null
+          result?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      santa_geocode_throttle: {
+        Row: {
+          last_attempt: string
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          last_attempt?: string
+          singleton?: boolean
+        }
+        Update: {
+          last_attempt?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
+      santa_mail_outbox: {
+        Row: {
+          booking_id: string
+          claimed_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          message_id: string | null
+          mode: string
+          state: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          message_id?: string | null
+          mode: string
+          state?: string
+        }
+        Update: {
+          booking_id?: string
+          claimed_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          message_id?: string | null
+          mode?: string
+          state?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "santa_mail_outbox_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "santa_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      santa_payment_attempts: {
+        Row: {
+          amount_cents: number
+          booking_id: string
+          capture_claimed_at: string | null
+          checkout_url: string | null
+          created_at: string
+          id: string
+          provider: string
+          provider_id: string | null
+          provider_payment_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          booking_id: string
+          capture_claimed_at?: string | null
+          checkout_url?: string | null
+          created_at?: string
+          id?: string
+          provider: string
+          provider_id?: string | null
+          provider_payment_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          booking_id?: string
+          capture_claimed_at?: string | null
+          checkout_url?: string | null
+          created_at?: string
+          id?: string
+          provider?: string
+          provider_id?: string | null
+          provider_payment_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "santa_payment_attempts_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "santa_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      santa_payment_links: {
+        Row: {
+          booking_id: string
+          created_at: string
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          booking_id: string
+          created_at?: string
+          token?: string
+        }
+        Update: {
+          booking_id?: string
+          created_at?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "santa_payment_links_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: true
+            referencedRelation: "santa_bookings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       staff_qa_attempts: {
         Row: {
           actor_id: string
@@ -774,6 +1280,7 @@ export type Database = {
           request_id: string
           state: string
         }
+        ComputedFields: never
         Insert: {
           actor_id: string
           created_at?: string
@@ -804,6 +1311,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -827,6 +1335,7 @@ export type Database = {
           session_id: string | null
           wish_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -856,6 +1365,7 @@ export type Database = {
           id: number
           ok: boolean
         }
+        ComputedFields: never
         Insert: {
           client_key: string
           created_at?: string
@@ -876,6 +1386,7 @@ export type Database = {
           source: string
           verifier: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           source: string
@@ -898,6 +1409,7 @@ export type Database = {
           revoked_at: string | null
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           display_name: string
@@ -928,6 +1440,7 @@ export type Database = {
           used_at: string | null
           wish_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -968,6 +1481,7 @@ export type Database = {
           publish_consent: boolean
           status: string
         }
+        ComputedFields: never
         Insert: {
           auto_flags?: string[]
           body: string
@@ -1005,8 +1519,11 @@ export type Database = {
         Args: { _args: Json; _name: string; _token_hash: string }
         Returns: Json
       }
-      casetta_activate_scheduled_live: { Args: never; Returns: boolean }
-      casetta_catalog: { Args: never; Returns: Json }
+      casetta_activate_scheduled_live: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      casetta_catalog: { Args: Record<PropertyKey, never>; Returns: Json }
       casetta_claim_receipts: { Args: { _limit?: number }; Returns: Json }
       casetta_claim_report: {
         Args: { _audience: string; _day: string }
@@ -1044,6 +1561,11 @@ export type Database = {
       }
       casetta_inventory_snapshot: { Args: { _day: string }; Returns: Json }
       casetta_inventory_snapshot_base: { Args: { _day: string }; Returns: Json }
+      casetta_inventory_snapshot_before_counts: {
+        Args: { _day: string }
+        Returns: Json
+      }
+      casetta_president_snapshot: { Args: { _end: string }; Returns: Json }
       casetta_record_sale:
         | {
             Args: {
@@ -1114,7 +1636,7 @@ export type Database = {
         Returns: boolean
       }
       claim_live_recovery: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           access_hash: string
           amount_cents: number
@@ -1124,14 +1646,14 @@ export type Database = {
           currency: string
           dedica: string | null
           donor_email_attempts: number
-          donor_email_audit: Json
+          donor_email_audit: NonNullable<Json>
           donor_email_claim: string | null
           donor_email_private: string | null
           donor_email_requested: boolean
           donor_email_state: string
           firma: string | null
           gift_email_attempts: number
-          gift_email_audit: Json
+          gift_email_audit: NonNullable<Json>
           gift_email_claim: string | null
           gift_email_data: Json | null
           gift_email_due_at: string | null
@@ -1208,7 +1730,7 @@ export type Database = {
         }[]
       }
       create_wish_token: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           expires_at: string
@@ -1276,10 +1798,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_moderator: { Args: never; Returns: boolean }
-      is_volunteer: { Args: never; Returns: boolean }
+      is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_volunteer: { Args: Record<PropertyKey, never>; Returns: boolean }
       kindness_calendar: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           day: number
           message: string
@@ -1289,7 +1811,7 @@ export type Database = {
       }
       kindness_unlocked_day: { Args: { _at: string }; Returns: number }
       live_public_tree: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           dedica: string
@@ -1313,7 +1835,7 @@ export type Database = {
       }
       ornament_text_status: { Args: { d: string; f: string }; Returns: string }
       public_tree: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           dedica: string
@@ -1325,13 +1847,76 @@ export type Database = {
         }[]
       }
       public_wishes: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           approved_at: string
           body: string
           id: string
           nickname: string
         }[]
+      }
+      santa_activate_live: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      santa_board_save: {
+        Args: { _actor: string; _assignments: Json; _expected: number }
+        Returns: number
+      }
+      santa_cancel_booking: {
+        Args: { _actor: string; _id: string }
+        Returns: undefined
+      }
+      santa_change_offerta: {
+        Args: { _amount_cents: number; _token: string }
+        Returns: number
+      }
+      santa_claim_capture: { Args: { _attempt: string }; Returns: boolean }
+      santa_confirm_planning: {
+        Args: { _actor: string; _expected: number }
+        Returns: {
+          booking_id: string
+        }[]
+      }
+      santa_geocode_claim: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      santa_prepare_checkout: {
+        Args: {
+          _expected_amount_cents: number
+          _provider: string
+          _token: string
+        }
+        Returns: {
+          amount_cents: number
+          attempt_id: string
+          checkout_url: string
+        }[]
+      }
+      santa_record_bank_transfer:
+        | {
+            Args: { _actor: string; _id: string; _reference: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              _actor: string
+              _amount_cents: number
+              _id: string
+              _reference: string
+            }
+            Returns: undefined
+          }
+      santa_settle_online_payment: {
+        Args: {
+          _amount_cents: number
+          _attempt: string
+          _currency: string
+          _payment_id: string
+          _provider_id: string
+        }
+        Returns: boolean
       }
       submit_wish: {
         Args: {
