@@ -1,26 +1,19 @@
-# Diagnosi QA PayPal (sola lettura) — nulla da marcare come superato
+# Forward exactly two original Casetta reports
 
-## Cosa ho verificato
-- Database: QA PayPal pagata/completata con ordine e capture registrati, ricevuta donatore accettata. `webhook_verified_at` è vuoto. Email di Natale `not_requested` (nessuna programmazione).
-- SumUp: webhook verificato alle 23:48:36, email regalo `not_requested`.
-- Log del server: nessuna chiamata a `/api/public/paypal-webhook` nell'ultima ora, né sul sito pubblicato né sull'anteprima.
+## Verified, read-only
+The connected mailbox is `natale@crimonza.org`; Gmail has granted read and send permissions. Both originals have the SENT label and were sent on December 5, 2026 at approximately 19:00 Europe/Rome:
 
-## (a) Webhook PayPal registrato e PAYPAL_WEBHOOK_ID
-NON VERIFICABILE. Non ho accesso in lettura alla lista dei webhook PayPal LIVE (le credenziali PayPal sono protette e non passano dal connettore) e il valore del segreto non è leggibile nel mio ambiente.
+| Original subject | Gmail provider ID |
+|---|---|
+| CRI Monza · Casetta 2026-12-05 · Riepilogo Presidenza | `1a2475cf51222c69` |
+| CRI Monza · Casetta 2026-12-05 · Riepilogo economico | `1a2475cefde80d39` |
 
-## (b) Consegne PayPal per ordine 8RP761515L497884D / capture 6WC26235FY884804K
-NON VERIFICABILE lato PayPal. Lato nostro: nessuna richiesta ricevuta → nessun esito HTTP registrato.
+No forwards have been sent. The current plan-mode restriction requires approval before sending, despite the explicit authorization in the request.
 
-## (c) Perché il campo resta vuoto
-Il campo si scrive solo dopo che PayPal conferma la firma (SUCCESS). Il pagamento è stato chiuso dal ritorno del browser, che non tocca quel campo. Visto che non è arrivata nessuna richiesta, le cause probabili sono, in ordine:
-1. webhook non registrato sull'app LIVE, oppure con un URL diverso da `https://natale.crimonza.org/api/public/paypal-webhook`;
-2. eventi `PAYMENT.CAPTURE.COMPLETED` / `CHECKOUT.ORDER.APPROVED` non abilitati;
-3. consegna di PayPal in ritardo o in coda.
-Se invece la richiesta arrivasse con un ID diverso, la verifica fallirebbe e il server risponderebbe 503. Non risulta nessun 503.
+## One-time operation after approval
+1. Retrieve these two exact originals in raw message format through the existing Gmail connection.
+2. Forward each separately from the verified mailbox to **federico.rossi@crimonza.org only**, with no CC or BCC. Attach each untouched original as `.eml` to preserve its HTML, original headers and any attachments. No previews, sample data or invented report content.
+3. Send exactly two forwards and report the original subjects, original Gmail IDs and Gmail IDs returned for the successful sends. If retrieval or sending fails, stop and report the precise blocker without retrying an uncertain send.
 
-## (d) Cosa manca per chiudere la QA
-1. Federico apre PayPal Developer → app LIVE → Webhooks e verifica URL esatto, eventi e che l'ID corrisponda a PAYPAL_WEBHOOK_ID. Poi controlla «Webhook events» per quel capture e guarda lo stato della consegna e il codice HTTP.
-2. Usa «Resend» sull'evento; dopo serve una nuova lettura per vedere `webhook_verified_at` compilato.
-3. Email regalo immediata (SumUp): non provata (`not_requested`).
-4. Programmazione Natale (PayPal): non provata (`gift_email_due_at` vuoto).
-5. TV/telefono: nessuna prova in questa diagnosi. Solo 1 pallina live registrata per PayPal.
+## Boundaries
+No website/source edits, deployments, database changes, configuration/access changes, scheduled jobs, original-report resends or other recipients. No message bodies, report links or credentials in the final report.
