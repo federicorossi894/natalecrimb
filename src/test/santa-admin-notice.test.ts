@@ -2,14 +2,20 @@
 import {describe,it,expect} from 'vitest';
 import {PGlite} from '@electric-sql/pglite';
 import {readFileSync} from 'node:fs';
-import {santaAdminNoticeEmail} from '@/lib/santa-mail';
+import {santaAdminNoticeEmail,SANTA_REPLY_TO} from '@/lib/santa-mail';
 import {santaAdminNoticeUrl,santaLinkHash,SANTA_LINK_AGE,SANTA_NOTICE_ADMIN,SANTA_NOTICE_RECIPIENT} from '@/lib/santa-admin-link';
 import {sha256Hex} from '@/lib/volunteer-auth';
 const token='a'.repeat(43);
 describe('Santa booking organizer notice',()=>{
  it('uses a first-party fragment, a 24h credential and a separate hash namespace',async()=>{
   expect(SANTA_NOTICE_ADMIN).toBe('sabina.castronovo@lombardia.cri.it');
-  expect(SANTA_NOTICE_RECIPIENT).toBe('natale@crimonza.org');
+  expect(SANTA_NOTICE_RECIPIENT).toBe(SANTA_NOTICE_ADMIN);
+  expect(SANTA_REPLY_TO).toBe('natale@crimonza.org');
+  for (const path of ['src/routes/babbo-natale.tsx','src/routes/babbo-natale.pagamento.tsx','src/lib/santa-public.functions.ts','src/lib/santa-mail.ts']) {
+   const source=readFileSync(path,'utf8');
+   expect(source).not.toContain(SANTA_NOTICE_ADMIN);
+   expect(source).toContain(SANTA_REPLY_TO);
+  }
   expect(SANTA_LINK_AGE).toBe(86400);
   const url=new URL(santaAdminNoticeUrl(token));
   expect(url.origin).toBe('https://natale.crimonza.org');

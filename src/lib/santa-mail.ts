@@ -104,7 +104,7 @@ export function santaAdminNoticeEmail(b:{nome:string;cognome:string;localita:str
  p('<strong>Offerta indicata:</strong> '+money(b.offerCents)+' (facoltativa)')+'</td></tr></table>'+
  p('<strong>Situazione aggiornata:</strong> '+b.active+' richieste attive, di cui '+b.pending+' da confermare.')+
  '<p style="margin:24px 0;text-align:center">'+button('Apri il gestionale',url,red)+'</p>'+
- p('Il link di accesso è riservato a Sabina, valido 24 ore e utilizzabile una sola volta. Inoltra questa notifica esclusivamente a lei, senza aprire il link prima dell’inoltro. I dettagli della famiglia sono disponibili nel gestionale.', 'font-size:12px;');
+ p('Il link è personale, valido 24 ore e utilizzabile una sola volta. Non inoltrarlo. I dettagli della famiglia sono disponibili nel gestionale.', 'font-size:12px;');
  return {subject:'🎅 Nuova richiesta Babbo Natale · '+b.active+' richieste attive',
   html:'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'+
   '<body style="margin:0;background:#ecefe8;color:'+forest+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:18px 9px">'+
