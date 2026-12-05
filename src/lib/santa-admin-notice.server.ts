@@ -1,7 +1,7 @@
 /** Internal LIVE-only booking alert; no children's names, addresses or contact details in email. */
 import {supabaseAdmin} from '@/integrations/supabase/client.server';
 import {b64url,sha256Hex} from './volunteer-auth';
-import {santaAdminNoticeUrl,santaLinkHash,SANTA_LINK_AGE,SANTA_NOTICE_RECIPIENT} from './santa-admin-link';
+import {santaAdminNoticeUrl,santaLinkHash,SANTA_LINK_AGE,SANTA_NOTICE_ADMIN,SANTA_NOTICE_RECIPIENT} from './santa-admin-link';
 import {santaAdminNoticeEmail,SANTA_SENDER} from './santa-mail';
 const db=supabaseAdmin as unknown as {from:(table:string)=>any};
 const b64=(s:string)=>btoa(Array.from(new TextEncoder().encode(s),b=>String.fromCharCode(b)).join(''));
@@ -10,7 +10,7 @@ export async function deliverSantaAdminNotice(bookingId:string):Promise<Outcome>
  // Read only the fields needed for the internal notice, never arbitrary supplied recipient/link.
  const [booking,allow,config]=await Promise.all([
   db.from('santa_bookings').select('id,mode,status,nome,cognome,localita,bambini,quota_offerta_cents').eq('id',bookingId).maybeSingle(),
-  db.from('santa_admin_allowlist').select('enabled').eq('email',SANTA_NOTICE_RECIPIENT).maybeSingle(),
+  db.from('santa_admin_allowlist').select('enabled').eq('email',SANTA_NOTICE_ADMIN).maybeSingle(),
   db.from('santa_admin_settings').select('mode').eq('singleton',true).maybeSingle(),
  ]);
  if(booking.error||allow.error||config.error)return 'failed';
@@ -20,17 +20,17 @@ export async function deliverSantaAdminNotice(bookingId:string):Promise<Outcome>
  // It is not a usable cookie or link, and prevents duplicate notices across network retries.
  const claimHash=await sha256Hex('santa-admin-notice-claim:v1:'+bookingId);
  const claim=await db.from('santa_admin_sessions').insert({
-  token_hash:claimHash,email:SANTA_NOTICE_RECIPIENT,
+  token_hash:claimHash,email:SANTA_NOTICE_ADMIN,
   expires_at:new Date('2027-01-31T00:00:00+01:00').toISOString(),
  });
  if(claim.error)return claim.error.code==='23505'?'already_processed':'failed';
- await db.from('santa_admin_audit').insert({actor_email:SANTA_NOTICE_RECIPIENT,booking_id:bookingId,action:'booking_notice_started',changed:{channel:'gmail'}});
+ await db.from('santa_admin_audit').insert({actor_email:SANTA_NOTICE_ADMIN,booking_id:bookingId,action:'booking_notice_started',changed:{channel:'gmail'}});
  let tokenHash:string|undefined;
  let providerAttempted=false;
  const finish=async(state:Outcome)=>{
   // Audit only the booking ID and outcome. Never store the raw link or customer details.
   await db.from('santa_admin_audit').insert({
-   actor_email:SANTA_NOTICE_RECIPIENT,booking_id:bookingId,
+   actor_email:SANTA_NOTICE_ADMIN,booking_id:bookingId,
    action:'booking_notice_'+state,changed:{channel:'gmail'},
   });
   if(state==='failed'){
@@ -54,7 +54,7 @@ export async function deliverSantaAdminNotice(bookingId:string):Promise<Outcome>
   const token=b64url(crypto.getRandomValues(new Uint8Array(32)));
   tokenHash=await santaLinkHash(token);
   const link=await db.from('santa_admin_sessions').insert({
-   token_hash:tokenHash,email:SANTA_NOTICE_RECIPIENT,
+   token_hash:tokenHash,email:SANTA_NOTICE_ADMIN,
    expires_at:new Date(Date.now()+SANTA_LINK_AGE*1000).toISOString(),
   });
   if(link.error)return await finish('failed');

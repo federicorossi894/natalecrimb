@@ -185,7 +185,7 @@ function Organizzatori(){
   setBusy(true);setMessage('');
   try{const r=await retryMail();
    setMessage('Email accettate: '+r.accepted+'; non riuscite: '+r.failed+
-    '; da verificare prima di un eventuale nuovo invio: '+(r.needsReview??'non disponibile')+'. Notifiche a Sabina accettate: '+r.notices.accepted+'; da controllare: '+(r.notices.failed+r.notices.uncertain)+'.');
+    '; da verificare prima di un eventuale nuovo invio: '+(r.needsReview??'non disponibile')+'. Notifiche a Natale accettate: '+r.notices.accepted+'; da controllare: '+(r.notices.failed+r.notices.uncertain)+'.');
   }catch(e){setMessage(e instanceof Error?e.message:'Controllo invii non disponibile.');}
   finally{setBusy(false);}
  };

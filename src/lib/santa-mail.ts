@@ -3,7 +3,7 @@
  */
 import type {SantaBooking} from './santa-planner';
 export const SANTA_SENDER='natale@crimonza.org';
-export const SANTA_REPLY_TO='sabina.castronovo@lombardia.cri.it';
+export const SANTA_REPLY_TO='natale@crimonza.org';
 const SITE='https://natale.crimonza.org';
 const cream='#fffaf0',forest='#173d30',gold='#d9ae62',muted='#586b5f',red='#c8102e';
 const esc=(s:string)=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
@@ -96,7 +96,7 @@ export function santaConfirmedEmail(b:Pick<SantaBooking,'nome'|'confirmedTime'|'
 export function santaAdminNoticeEmail(b:{nome:string;cognome:string;localita:string;childrenCount:number;offerCents:number;active:number;pending:number},url:string){
  if(!/^https:\/\/natale\.crimonza\.org\/babbo-natale\/organizzatori#accesso=[A-Za-z0-9_-]{43}$/.test(url))
   throw new Error('Link di accesso non valido.');
- const body=p('Ciao Sabina, è arrivata una nuova richiesta per Babbo Natale a domicilio.')+
+ const body=p('È arrivata una nuova richiesta per Babbo Natale a domicilio.')+
  '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5edd7;border-radius:14px;margin:0 0 20px"><tr><td style="padding:20px">'+
  p('<strong>Famiglia:</strong> '+esc(b.nome+' '+b.cognome))+
  p('<strong>Comune:</strong> '+esc(b.localita))+
@@ -104,7 +104,7 @@ export function santaAdminNoticeEmail(b:{nome:string;cognome:string;localita:str
  p('<strong>Offerta indicata:</strong> '+money(b.offerCents)+' (facoltativa)')+'</td></tr></table>'+
  p('<strong>Situazione aggiornata:</strong> '+b.active+' richieste attive, di cui '+b.pending+' da confermare.')+
  '<p style="margin:24px 0;text-align:center">'+button('Apri il gestionale',url,red)+'</p>'+
- p('Il link è personale, valido 24 ore e utilizzabile una sola volta. Non inoltrarlo. Per tutti i dettagli della famiglia accedi al gestionale.', 'font-size:12px;');
+ p('Il link di accesso è riservato a Sabina, valido 24 ore e utilizzabile una sola volta. Inoltra questa notifica esclusivamente a lei, senza aprire il link prima dell’inoltro. I dettagli della famiglia sono disponibili nel gestionale.', 'font-size:12px;');
  return {subject:'🎅 Nuova richiesta Babbo Natale · '+b.active+' richieste attive',
   html:'<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'+
   '<body style="margin:0;background:#ecefe8;color:'+forest+'"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:18px 9px">'+

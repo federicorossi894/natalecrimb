@@ -157,7 +157,7 @@ function Pagamento(){
        {!info.onlineEnabled&&<p className="rounded-xl border border-gold/40 p-4 text-sm">
         {info.mode==='demo'
          ?'Il checkout è visibile per il collaudo, ma non effettua addebiti.'
-         :'I pagamenti online saranno disponibili dopo la verifica finale del servizio. Per informazioni scrivici a sabina.castronovo@lombardia.cri.it.'}
+         :'I pagamenti online saranno disponibili dopo la verifica finale del servizio. Per informazioni scrivici a natale@crimonza.org.'}
        </p>}
        {info.state==='in_verifica'&&<div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Clock3 className="h-5 w-5"/> Un pagamento potrebbe essere in verifica: non effettuarne un secondo.</div>}

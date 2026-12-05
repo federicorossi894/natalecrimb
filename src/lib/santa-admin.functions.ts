@@ -3,7 +3,7 @@ import {getCookie,setCookie,deleteCookie,getRequestHeader} from '@tanstack/react
 import {z} from 'zod';
 import {b64url,sha256Hex,verifyPassword} from './volunteer-auth';
 import {santaOriginAllowed} from './santa-security';
-import {santaLinkHash,SANTA_LINK_PATTERN,SANTA_NOTICE_RECIPIENT,SANTA_NOTICE_ORIGIN} from './santa-admin-link';
+import {santaLinkHash,SANTA_LINK_PATTERN,SANTA_NOTICE_ADMIN,SANTA_NOTICE_ORIGIN} from './santa-admin-link';
 import type {SantaBooking,SantaMode,SantaStatus,SantaTeamId} from './santa-planner';
 
 const COOKIE='cri_santa_admin';
@@ -78,24 +78,24 @@ export const santaAdminMailLogin=createServerFn({method:'POST'})
   const db=await adminDb();
   const invalid={ok:false as const,error:'Link scaduto o già utilizzato. Accedi con email e password.'};
   const [allow,config]=await Promise.all([
-   db.from('santa_admin_allowlist').select('enabled').eq('email',SANTA_NOTICE_RECIPIENT).maybeSingle(),
+   db.from('santa_admin_allowlist').select('enabled').eq('email',SANTA_NOTICE_ADMIN).maybeSingle(),
    db.from('santa_admin_settings').select('mode').eq('singleton',true).maybeSingle(),
   ]);
   if(allow.error||config.error||!allow.data?.enabled||config.data?.mode!=='live')return invalid;
   // One DELETE...RETURNING wins even when two browsers redeem concurrently.
   const used=await db.from('santa_admin_sessions').delete()
-   .eq('token_hash',await santaLinkHash(data.token)).eq('email',SANTA_NOTICE_RECIPIENT)
+   .eq('token_hash',await santaLinkHash(data.token)).eq('email',SANTA_NOTICE_ADMIN)
    .gt('expires_at',new Date().toISOString()).select('email').maybeSingle();
   if(used.error||!used.data)return invalid;
   const token=b64url(crypto.getRandomValues(new Uint8Array(32)));
   const session=await db.from('santa_admin_sessions').insert({
-   token_hash:await sha256Hex(token),email:SANTA_NOTICE_RECIPIENT,
+   token_hash:await sha256Hex(token),email:SANTA_NOTICE_ADMIN,
    expires_at:new Date(Date.now()+AGE*1000).toISOString(),
   });
   if(session.error)return invalid;
   setCookie(COOKIE,token,cookieOptions);
-  await db.from('santa_admin_audit').insert({actor_email:SANTA_NOTICE_RECIPIENT,action:'booking_notice_login',changed:{}});
-  return {ok:true as const,email:SANTA_NOTICE_RECIPIENT};
+  await db.from('santa_admin_audit').insert({actor_email:SANTA_NOTICE_ADMIN,action:'booking_notice_login',changed:{}});
+  return {ok:true as const,email:SANTA_NOTICE_ADMIN};
  });
 export const santaAdminMe=createServerFn({method:'GET'}).handler(async()=>{
  try{return {email:await currentAdmin()};}catch{return null;}

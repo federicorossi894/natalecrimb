@@ -329,7 +329,7 @@ function Babbo(){
      :mailState==='suppressed'
       ?<p role="status" className="mt-4 rounded-xl border border-gold/35 p-3 text-sm">La richiesta è salvata. Durante il collaudo, le email partono soltanto verso gli indirizzi di prova autorizzati.</p>
       :mailState==='failed'||mailState==='uncertain'
-       ?<p role="alert" className="mt-4 rounded-xl border border-gold/35 p-3 text-sm">La richiesta è salvata, ma l’invio della mail non è stato confermato. Non ripetere la prenotazione: per assistenza puoi scrivere a sabina.castronovo@lombardia.cri.it.</p>
+       ?<p role="alert" className="mt-4 rounded-xl border border-gold/35 p-3 text-sm">La richiesta è salvata, ma l’invio della mail non è stato confermato. Non ripetere la prenotazione: per assistenza puoi scrivere a natale@crimonza.org.</p>
        :null}
     <p className="mt-4 text-xs text-muted-foreground">Riferimento: {doneId.slice(0,8).toUpperCase()}</p>
     <button type="button" onClick={again} className="mt-6 rounded-full border hairline-gold px-6 py-3">Invia un’altra richiesta</button>
@@ -342,14 +342,10 @@ function Babbo(){
     <summary className="cursor-pointer font-semibold">{q}</summary>
     <p className="pt-3 text-sm leading-relaxed text-muted-foreground">{a}</p>
    </details>)}</div>
-   <p className="mt-7 text-center text-sm text-muted-foreground">Hai ancora una domanda? I nostri aiutanti ti rispondono a <a href="mailto:sabina.castronovo@lombardia.cri.it" className="font-semibold text-gold underline">sabina.castronovo@lombardia.cri.it</a>.</p>
+   <p className="mt-7 text-center text-sm text-muted-foreground">Hai ancora una domanda? I nostri aiutanti ti rispondono a <a href="mailto:natale@crimonza.org" className="font-semibold text-gold underline">natale@crimonza.org</a>.</p>
   </section>
-  <section className="mx-auto mt-20 max-w-4xl px-4 pb-6">
-   <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border hairline-gold p-5 text-center sm:flex-row sm:text-left">
-    <div><p className="text-xs font-bold uppercase tracking-widest text-gold">Solo per gli organizzatori</p>
-     <p className="mt-1 text-sm text-muted-foreground">Le richieste delle famiglie, le squadre e il programma della Vigilia.</p></div>
-    <Link to="/babbo-natale/organizzatori" className="inline-flex shrink-0 items-center gap-2 rounded-full border border-gold px-5 py-3 text-sm font-semibold text-gold">Area organizzatori <ArrowRight className="h-4 w-4"/></Link>
-   </div>
-  </section>
+  <div className="mx-auto mt-8 max-w-4xl px-4 pb-4 text-center">
+   <Link to="/babbo-natale/organizzatori" className="inline-flex min-h-11 items-center px-3 text-xs text-muted-foreground underline decoration-transparent underline-offset-4 hover:decoration-current focus-visible:decoration-current">Area organizzatori</Link>
+  </div>
  </Shell>;
 }

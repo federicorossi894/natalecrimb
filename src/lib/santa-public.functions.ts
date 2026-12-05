@@ -62,7 +62,7 @@ export const santaCreateRequest=createServerFn({method:'POST'})
   const recent=await client.from('santa_bookings').select('id',{count:'exact',head:true})
    .eq('client_key',key).gte('created_at',new Date(Date.now()-30*60*1000).toISOString());
   if(recent.error)throw new Error('Impossibile verificare la richiesta.');
-  if((recent.count??0)>=20)throw new Error('Troppe richieste ravvicinate. Contatta sabina.castronovo@lombardia.cri.it.');
+  if((recent.count??0)>=20)throw new Error('Troppe richieste ravvicinate. Contatta natale@crimonza.org.');
   // Request-ID and hash protect against double taps/network retries.
   const old=await client.from('santa_bookings').select('id,mode,client_key')
    .eq('request_id',data.requestId).maybeSingle();
