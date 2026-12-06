@@ -94,8 +94,8 @@ describe('Casetta report completeness and physical promotional units',()=>{
   expect(html).toContain('13 pz (di cui 6 pz in promozione, 3 coppie)');
   expect(html).toContain('−13 / +0');
   expect(html).toContain('>53<');
-  expect(r.stock[1].quantity).toBe(3);
-  expect(r.stock[1].totalCents).toBe(7500);
+  expect(r.stock[1]?.quantity).toBe(3);
+  expect(r.stock[1]?.totalCents).toBe(7500);
   expect(reportHtml(r,'finance')).not.toContain('PROMO PANETTONI');
  });
 });
