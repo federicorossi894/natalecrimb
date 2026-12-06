@@ -162,6 +162,13 @@
       "when": 1794410047985,
       "tag": "0022_email_qa_natale_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796562406464,
+      "tag": "0023_casetta_biscotti_cialde",
+      "breakpoints": true
     }
   ]
 }

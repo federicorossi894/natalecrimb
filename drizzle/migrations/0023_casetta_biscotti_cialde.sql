@@ -1,0 +1,1 @@
+INSERT INTO public.casetta_products(id,label,price_cents,sort_order,active) VALUES ('biscotti_cialde','Biscotti cialde',700,101,true) ON CONFLICT(id) DO NOTHING;
