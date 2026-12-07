@@ -176,6 +176,13 @@
       "when": 1796579226353,
       "tag": "0024_casetta_three_requested_products",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796643952223,
+      "tag": "0025_casetta_five_products_dec7",
+      "breakpoints": true
     }
   ]
 }
