@@ -1,0 +1,1 @@
+UPDATE public.casetta_products SET label='Saponette maialini' WHERE id='maialini' AND label='Maialini';

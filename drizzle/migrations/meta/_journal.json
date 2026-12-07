@@ -183,6 +183,13 @@
       "when": 1796643952223,
       "tag": "0025_casetta_five_products_dec7",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796644123609,
+      "tag": "0026_casetta_rename_saponette_maialini",
+      "breakpoints": true
     }
   ]
 }
