@@ -37,3 +37,4 @@
 - Academy attestato export prepares a high-resolution local PNG from the existing diploma before the click; touch devices share the prepared file and desktop downloads it, avoiding upload and Safari activation loss.
 - Anonymous ONLINE_GIFT dedication overlays are bounded validated session-only visitor data, never TV/public-only or Cloud fields; current-attempt snapshots recover checkout without binding new gifts to project/amount. Inline QA login keeps the final screen mounted; server identity/ledger remain the send boundary. Child personalization lives only in DiplomaView state, and exports are revision-bound so stale files cannot be downloaded.
 
+- Casetta close time has one dated source per layer: SQL casetta_close_time(day) for every sale/catalog/report/export/stock-count gate and casettaCloseHour(date) in casetta-report.server.ts; the automation cron must cover the hour after close, so a future change moves all three together and past days keep their close.

@@ -124,7 +124,7 @@ describe('Casetta register: isolated no-login 08–20 service',()=>{
   expect(reporting).toContain("public.casetta_inventory_snapshot_base(_day)");
   expect(reporting).toContain("preUseCents");
   expect(reporting).toContain("time '19:00'");
-  expect(mail).toContain('if(hour<19)');
+  expect(mail).toContain('if(hour<casettaCloseHour(date))');
   expect(mail).toContain('Vendite da registri cartacei');
   expect(mail).toContain('Di cui pagamento non rilevato');
   expect(exportCode).toContain("'Pagamento','Origine'");
@@ -246,7 +246,7 @@ describe('Casetta register: isolated no-login 08–20 service',()=>{
   expect(server).toContain('_email:null,_client_tag:await tagFor(data.deviceId)');
   expect(reports).toContain('const CUSTOMER_RECEIPTS_ENABLED=false');
   expect(reports).toContain('if(!CUSTOMER_RECEIPTS_ENABLED)return {processed:0,outcomes:{}};');
-  expect(reports).toContain("if(hour<19)");
+  expect(reports).toContain("if(hour<casettaCloseHour(date))");
   expect(sql).toContain('customer_receipts_enabled boolean NOT NULL DEFAULT false');
   expect(sql).toContain('casetta_activate_scheduled_live');
   expect(sql).toContain("2026-11-24T07:00:00+00");
@@ -373,9 +373,9 @@ describe('Casetta register: isolated no-login 08–20 service',()=>{
   expect(migration).toContain("'0 8 24 11 *'");
   expect(migration).toContain("'*/2 8-18 * 11,12 *'");
   expect(migration).toContain("live_from<=now()");
-  expect(ui).toContain('09:00 alle 19:00');
-  expect(ui).toContain('Orario 09:00–19:00');
-  expect(server).toContain('Cassa chiusa: aperta ogni giorno dalle 09:00 alle 19:00.');
+  expect(ui).toContain('09:00 alle 20:00');
+  expect(ui).toContain('Orario 09:00–20:00');
+  expect(server).toContain('Cassa chiusa: aperta ogni giorno dalle 09:00 alle 20:00.');
   expect(runbook).toContain('**09:00–19:00 ora italiana**');
   expect(runbook).toContain('**24 novembre 2026, ore 09:00 italiane**');
   expect(runbook).not.toContain('L\'orario operativo della cassa continua a consentire inserimenti fino alle 20:00');

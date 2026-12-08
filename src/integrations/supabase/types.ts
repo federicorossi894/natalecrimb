@@ -1529,6 +1529,7 @@ export type Database = {
         Args: { _audience: string; _day: string }
         Returns: string
       }
+      casetta_close_time: { Args: { _day: string }; Returns: string }
       casetta_create_export: {
         Args: { _audience: string; _day: string; _token_hash: string }
         Returns: boolean

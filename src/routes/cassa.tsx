@@ -135,7 +135,7 @@ function CasettaCassa(){
         <p className="mt-2 text-base">Una vendita, pochi tocchi. Nessun accesso richiesto.</p>
       </header>
       {catalog?.mode==='test'&&<div role="status" className="mt-4 rounded-2xl border-2 border-amber-500 bg-amber-100 p-4 text-center text-lg font-black text-amber-950">
-        🧪 MODALITÀ DEMO · Ordini di prova, esclusi dagli incassi e dal magazzino. Report delle 19:00 sospesi. Nessuna email al cliente.
+        🧪 MODALITÀ DEMO · Ordini di prova, esclusi dagli incassi e dal magazzino. Report di fine giornata sospesi. Nessuna email al cliente.
       </div>}
       {!online&&<div role="alert" className="mt-4 flex items-center gap-2 rounded-2xl bg-red-100 p-4 text-lg font-bold text-red-900"><WifiOff/> Senza connessione non si possono registrare vendite.</div>}
       {loading&&<p className="p-10 text-center text-2xl">Caricamento cassa…</p>}
@@ -149,7 +149,7 @@ function CasettaCassa(){
         <h2 className="text-3xl font-black">Cassa chiusa · Anteprima</h2>
         <p className="mt-3 text-base">Puoi vedere i prodotti, aggiungerli al carrello e consultare il riepilogo per preparare le istruzioni ai volontari.</p>
         <p className="mt-2 text-base font-bold text-amber-950">Nessuna vendita può essere confermata o registrata in anteprima.</p>
-        <p className="mt-2 text-base text-[#52665b]">La cassa reale è aperta ogni giorno dalle <strong>09:00 alle 19:00</strong>, ora italiana.</p>
+        <p className="mt-2 text-base text-[#52665b]">La cassa reale è aperta ogni giorno dalle <strong>09:00 alle 20:00</strong>, ora italiana.</p>
       </section>}
       {catalog&&phase==='cart'&&<>
         <h2 className="my-5 text-center text-2xl font-black">Tocca i prodotti venduti</h2>
@@ -280,7 +280,7 @@ function CasettaCassa(){
         {CUSTOMER_EMAIL_ENABLED&&wantsEmail&&email&&<p className="mt-2 text-base">Email di ringraziamento in preparazione (in DEMO sarà indicata chiaramente come simulazione).</p>}
         <button onClick={reset} className={`${big} mt-8 flex w-full items-center justify-center gap-3 bg-[#236343] text-white`}><RotateCcw/> NUOVA VENDITA</button>
       </section>}
-      <p className="mt-8 text-center text-sm text-[#596a60]">Vendite in presenza · Non è un registratore fiscale · Orario 09:00–19:00</p>
+      <p className="mt-8 text-center text-sm text-[#596a60]">Vendite in presenza · Non è un registratore fiscale · Orario 09:00–20:00</p>
     </div>
   </main>;
 }

@@ -55,6 +55,8 @@ function emailInstitutionalLockup(){
   '</td></tr></table>';
 }
 
+/** Register close hour in Europe/Rome: 20:00 from 2026-12-09, 19:00 on earlier dates. */
+export function casettaCloseHour(date:string){return date>='2026-12-09'?20:19;}
 export function romeClock(now=new Date()){
  const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',year:'numeric',month:'2-digit',
   day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(now);
@@ -404,7 +406,7 @@ async function sendMail(to:string,subject:string,html:string,ref:string,bcc?:str
 }
 export async function dispatchCasettaReports(){
  const {date,hour}=romeClock();
- if(hour<19)return {date,status:'before_close'};
+ if(hour<casettaCloseHour(date))return {date,status:'before_close'};
  const {data,error}=await db.rpc('casetta_daily_report',{_day:date});
  if(error)throw new Error('Report unavailable');
  const report=reportSchema.parse(data);
