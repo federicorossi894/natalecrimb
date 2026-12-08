@@ -16,3 +16,5 @@
 - Visitor trees render the shared server-approved projection only, without session overlays, so revocation and consent are authoritative across devices.
 - Donor thank-you generation uses the server-only AI Gateway SDK with approved project facts/amount only; a service-only durable one-shot claim bounds spend and stores output, with a factual fallback on failure and no inference replay.
 - Online gift mail (gift-mail.functions.ts) sends to any validated recipient from the connected Gmail sender after proving the ornament by request/client; service-only claim_online_gift_mail allows one email per bauble/purpose plus global/per-recipient caps, and visitor text rejects links/addresses so the sender cannot become a spam relay.
+
+- Casetta close time has one dated source per layer: SQL casetta_close_time(day) for every sale/catalog/report/export/stock-count gate and casettaCloseHour(date) in casetta-report.server.ts; the automation cron must cover the hour after close, so a future change moves all three together and past days keep their close.
