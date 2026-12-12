@@ -204,6 +204,13 @@
       "when": 1796755477363,
       "tag": "0028_casetta_orario_09_20_dal_9_dic",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797069024718,
+      "tag": "0029_casetta_marzipan_label_cioccolatini_inactive",
+      "breakpoints": true
     }
   ]
 }
