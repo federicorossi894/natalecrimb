@@ -163,7 +163,7 @@ function PaymentQaPage(){
       {state==="denied"&&<div role="alert"><p>Account non autorizzato. Accedi con l'account personale CRI già usato per il collaudo delle email.</p><Button onClick={()=>void supabase.auth.signOut()} variant="outline" className="mt-3">Esci</Button></div>}
       {state==="allowed"&&<>
         <div className="grid gap-3 sm:grid-cols-2">
-          {(["sumup","paypal"] as const).map(provider=><div key={provider} className="rounded-2xl border border-gold/40 bg-secondary/50 p-5">
+          {(["sumup","paypal"] as const).filter(p=>p==="sumup"||items.some(i=>i.provider==="paypal"&&i.status==="pending")).map(provider=><div key={provider} className="rounded-2xl border border-gold/40 bg-secondary/50 p-5">
             <h2 className="font-display text-2xl">{provider==="sumup"?"SumUp":"PayPal"}</h2>
             <p className="my-3 text-sm">Donazione vera di <strong>5,00 €</strong> al progetto Calore.</p>
             {provider==="paypal" && items.some(i=>i.provider==="paypal" && i.status==="pending")

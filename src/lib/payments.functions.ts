@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { assertCampaignAction, assertCampaignPayment } from "./campaign";
+import { assertCampaignAction, assertCampaignPayment, assertHistoricalProvider } from "./campaign";
 import { donationAccessSchema, donationCheckoutSchema } from "./payment-policy";
 import {
   createProviderCheckout,
@@ -66,7 +66,7 @@ export const checkDonationPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     assertCampaignAction("onlinePayment");
     const d = await loadDonation(data.id, data.accessToken);
-    assertCampaignPayment(d.provider, "live");
+    assertHistoricalProvider(d.provider);
     return reconcileDonation(d, data.capture);
   });
 /** Private paid-gift details only for the originating device; never public text. */

@@ -7,7 +7,7 @@ describe('Campaign modes and fail-closed actions', () => {
   it('preserves all demonstration routes and payment simulators', () => {
     const c = campaignCapabilities('DEMO');
     for (const path of ['/tv-preview', '/presentazione', '/volontari', '/auguri', '/augurio/demo']) expect(campaignRouteAllowed(path, c, 'FULL')).toBe(true);
-    expect(campaignPaymentMethods(c)).toEqual(['sumup', 'paypal', 'cash']);
+    expect(campaignPaymentMethods(c)).toEqual(['sumup', 'cash']);
   });
   it.each(['BASIC', 'ADVANCED_1', 'ADVANCED_2'] as const)('%s never enables unready live actions', mode => {
     const c = campaignCapabilities(mode, {payments:false,cash:false,purchaseWishQR:false,liveData:true});

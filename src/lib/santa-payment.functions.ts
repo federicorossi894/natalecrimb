@@ -71,6 +71,8 @@ export const santaStartCheckout=createServerFn({method:'POST'})
   const {b,c}=await lookup(data.token);
   if(c.mode!=='live'||!c.online_checkout_enabled||!CAMPAIGN.livePayments)
    throw new Error('Il pagamento online non è ancora disponibile.');
+  // New contributions are SumUp only; a stale page asking for PayPal never reaches the provider.
+  if(data.provider!=='sumup')throw new Error('Metodo di pagamento non disponibile.');
   if(b.payment_state==='pagato_online'||b.payment_state==='pagato_bonifico')
    throw new Error('Contributo già registrato come pagato.');
   const amount=Number(b.quota_offerta_cents);
@@ -90,7 +92,7 @@ export const santaStartCheckout=createServerFn({method:'POST'})
   const id=entry.attempt_id;
   const returnUrl=origin+'/babbo-natale/pagamento?token='+data.token+'&ritorno=1';
   let providerId:string,checkoutUrl:string;
-  if(data.provider==='sumup'){
+  {
    const me=z.object({merchant_profile:z.object({merchant_code:z.string().min(1)})})
     .parse(await sumup('/v0.1/me'));
    const checkout=z.object({id:z.string(),hosted_checkout_url:z.string().url()})
@@ -102,24 +104,9 @@ export const santaStartCheckout=createServerFn({method:'POST'})
      return_url:origin+'/api/public/sumup-webhook',
     }));
    providerId=checkout.id;checkoutUrl=checkout.hosted_checkout_url;
-  }else{
-   const response=z.object({
-    id:z.string(),links:z.array(z.object({rel:z.string(),href:z.string().url()})),
-   }).parse(await paypal('/v2/checkout/orders','POST',{
-    intent:'CAPTURE',purchase_units:[{
-     custom_id:id,amount:{currency_code:'EUR',value:(amount/100).toFixed(2)},
-     description:'Babbo Natale a domicilio · CRI Monza',
-    }],
-    payment_source:{paypal:{experience_context:{user_action:'PAY_NOW',
-     return_url:returnUrl,cancel_url:returnUrl+'&annullato=1'}}},
-   },id));
-   providerId=response.id;
-   const url=response.links.find(x=>x.rel==='payer-action'||x.rel==='approve')?.href;
-   if(!url)throw new Error('Checkout PayPal non disponibile.');
-   checkoutUrl=url;
   }
   const target=new URL(checkoutUrl);
-  const hosts=data.provider==='paypal'?['paypal.com']:['sumup.com','sumup.me'];
+  const hosts=['sumup.com','sumup.me'];
   if(target.protocol!=='https:'||!hosts.some(h=>target.hostname===h||target.hostname.endsWith('.'+h)))
    throw new Error('Destinazione di pagamento non valida.');
   const saved=await db.from('santa_payment_attempts').update({

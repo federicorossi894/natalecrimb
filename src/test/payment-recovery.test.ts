@@ -18,6 +18,7 @@ vi.mock("@/lib/campaign", async (original) => {
     CAMPAIGN: campaign,
     assertCampaignPayment: (m: string, e: "demo" | "live") =>
       actual.assertCampaignPayment(m, e, campaign),
+    assertHistoricalProvider: (p: string) => actual.assertHistoricalProvider(p, campaign),
     assertCampaignAction: (a: Parameters<typeof actual.assertCampaignAction>[0]) =>
       actual.assertCampaignAction(a, campaign),
   };

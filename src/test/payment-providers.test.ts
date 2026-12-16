@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAMPAIGN, LIVE_PROVIDER_READINESS, assertCampaignPayment, assertCampaignRpc, campaignCapabilities, campaignPaymentMethods, type ProviderReadiness } from '@/lib/campaign';
+import { CAMPAIGN, LIVE_PROVIDER_READINESS, assertCampaignPayment, assertHistoricalProvider, assertCampaignRpc, campaignCapabilities, campaignPaymentMethods, type ProviderReadiness } from '@/lib/campaign';
 
 const ready = { payments: true, cash: true, purchaseWishQR: true, liveData: true };
 const providers: ProviderReadiness = {
@@ -19,19 +19,24 @@ describe('Verified providers and explicit payment execution', () => {
   });
   it('DEMO retains SumUp/PayPal simulators and cash, never live execution', () => {
     const demo=campaignCapabilities('DEMO');
-    expect(campaignPaymentMethods(demo)).toEqual(['sumup', 'paypal', 'cash']);
+    expect(campaignPaymentMethods(demo)).toEqual(['sumup', 'cash']);
     expect(() => assertCampaignPayment('sumup', 'demo', demo)).not.toThrow();
     expect(() => assertCampaignPayment('sumup', 'live', demo)).toThrow();
     expect(() => assertCampaignPayment('cash', 'live', demo)).toThrow();
   });
   it.each(['BASIC', 'ADVANCED_1', 'ADVANCED_2'] as const)('%s uses the verified online providers', mode => {
-    expect(campaignPaymentMethods(campaignCapabilities(mode))).toEqual(['sumup','paypal']);
+    expect(campaignPaymentMethods(campaignCapabilities(mode))).toEqual(['sumup']);
   });
   it.each(['BASIC', 'ADVANCED_1', 'ADVANCED_2'] as const)('%s ready offers verified online methods and tier-appropriate cash', mode => {
     const c = campaignCapabilities(mode, ready, undefined, undefined, providers);
     expect(c.livePayments).toBe(true);
-    expect(campaignPaymentMethods(c)).toEqual(mode === 'BASIC' ? ['sumup', 'paypal'] : ['sumup', 'paypal', 'cash']);
+    expect(campaignPaymentMethods(c)).toEqual(mode === 'BASIC' ? ['sumup'] : ['sumup', 'cash']);
     expect(() => assertCampaignPayment('sumup', 'live', c)).not.toThrow();
+    // PayPal is retired for new payments but stays readable for orders that already exist.
+    expect(() => assertCampaignPayment('paypal', 'live', c)).toThrow('Metodo di pagamento non disponibile');
+    expect(c.liveOnlineProviders).toEqual(['sumup', 'paypal']);
+    expect(() => assertHistoricalProvider('paypal', c)).not.toThrow();
+    expect(() => assertHistoricalProvider('paypal', campaignCapabilities('DEMO'))).toThrow();
     expect(() => assertCampaignPayment('paypal', 'demo', c)).toThrow();
     expect(() => assertCampaignRpc('hang_ornament', 'public', c)).toThrow();
   });
@@ -54,7 +59,7 @@ describe('Verified providers and explicit payment execution', () => {
   it('DEMO never promotes providers to real even with readiness injected', () => {
     const c = campaignCapabilities('DEMO', ready, undefined, undefined, providers);
     expect(c.liveOnlineProviders).toEqual([]);
-    expect(campaignPaymentMethods(c)).toEqual(['sumup', 'paypal', 'cash']);
+    expect(campaignPaymentMethods(c)).toEqual(['sumup', 'cash']);
     expect(() => assertCampaignPayment('paypal', 'live', c)).toThrow();
   });
   it.each(['ADVANCED_1', 'ADVANCED_2'] as const)('%s cash readiness is independent from online provider readiness', mode => {

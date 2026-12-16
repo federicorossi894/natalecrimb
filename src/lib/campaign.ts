@@ -20,6 +20,10 @@ export const OPTIONAL_SERVICE_READINESS = { santaBookings: false, emailSending: 
 export type OptionalReadiness = { [K in keyof typeof OPTIONAL_SERVICE_READINESS]: boolean };
 export const ONLINE_PROVIDERS = ['sumup', 'paypal'] as const;
 export type OnlineProvider = typeof ONLINE_PROVIDERS[number];
+/** Only these providers may open NEW checkouts (donations and Santa). PayPal stays a known, verified
+ * provider solely so historical orders can still be read and reconciled; it never appears in a selection. */
+export const NEW_CHECKOUT_PROVIDERS: readonly OnlineProvider[] = ['sumup'];
+const opensNewCheckout = (p: OnlineProvider) => NEW_CHECKOUT_PROVIDERS.includes(p);
 export type ProviderReadiness = Record<OnlineProvider, { implemented: boolean; configured: boolean; webhookVerified: boolean }>;
 /** Both €5 provider QA payments and authoritative webhook deliveries verified before BASIC activation. */
 export const LIVE_PROVIDER_READINESS: ProviderReadiness = {
@@ -70,7 +74,7 @@ export function campaignRouteAllowed(path: string, c = CAMPAIGN, experience: Sit
   return true;
 }
 export function campaignPaymentMethods(c = CAMPAIGN): ('sumup' | 'paypal' | 'cash')[] {
-  return [...(c.demo && c.simulators ? [...ONLINE_PROVIDERS] : !c.demo && c.livePayments ? c.liveOnlineProviders : []), ...(c.volunteerCashDonations ? ['cash' as const] : [])];
+  return [...(c.demo && c.simulators ? [...ONLINE_PROVIDERS] : !c.demo && c.livePayments ? c.liveOnlineProviders : []).filter(opensNewCheckout), ...(c.volunteerCashDonations ? ['cash' as const] : [])];
 }
 /** Shared checkout/server boundary: identical identifiers never imply identical execution. */
 export function assertCampaignPayment(method: string, execution: 'demo' | 'live', c = CAMPAIGN) {
@@ -81,6 +85,12 @@ export function assertCampaignPayment(method: string, execution: 'demo' | 'live'
   }
   assertCampaignAction(method === 'cash' ? 'cashDonation' : 'onlinePayment', c);
   if (method !== 'cash' && !c.liveOnlineProviders.some(p => p === method)) throw new Error('Provider non verificato.');
+}
+/** Status reads, webhooks and recovery of orders that already exist: accepts every verified provider,
+ * including one retired from new checkouts. Never use it on a path that creates a checkout. */
+export function assertHistoricalProvider(provider: string, c = CAMPAIGN) {
+  assertCampaignAction('onlinePayment', c);
+  if (!c.liveOnlineProviders.some(p => p === provider)) throw new Error('Provider non verificato.');
 }
 /** Guard for every future LIVE handler, before data access. Never accepts client readiness. */
 export function assertCampaignAction(action: 'onlinePayment' | 'cashDonation' | 'purchaseWishQR' | 'wishModeration' | 'emailNow' | 'emailChristmas' | 'santaBooking', c = CAMPAIGN) {

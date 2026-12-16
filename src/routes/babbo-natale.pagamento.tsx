@@ -109,7 +109,7 @@ function Pagamento(){
       </div>:<>
        <div>
         <h2 className="font-display text-2xl">Sostienici, se lo desideri</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{info.amountCents>0?<>Puoi donare <strong>{money(info.amountCents)}</strong> con carta o PayPal.</>:'Se desideri donare, scegli prima un importo. La visita non dipende dal contributo.'}</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{info.amountCents>0?<>Puoi donare <strong>{money(info.amountCents)}</strong> con carta.</>:'Se desideri donare, scegli prima un importo. La visita non dipende dal contributo.'}</p>
        </div>
        <div className="space-y-3">
         <button type="button" disabled={!info.onlineEnabled||busy||editing||info.amountCents<=0} onClick={()=>void pay('sumup')}
@@ -117,11 +117,6 @@ function Pagamento(){
          <CreditCard className="h-6 w-6 shrink-0"/><span className="flex-1">Paga {money(info.amountCents)} con carta
           <small className="mt-1 block text-xs font-normal opacity-80">Apple Pay e Google Pay, se disponibili nel checkout</small></span>
          <LockKeyhole className="h-5 w-5"/>
-        </button>
-        <button type="button" disabled={!info.onlineEnabled||busy||editing||info.amountCents<=0} onClick={()=>void pay('paypal')}
-         className="flex w-full items-center gap-3 rounded-2xl border border-gold/40 bg-background px-5 py-4 text-left font-semibold disabled:opacity-60">
-         <Heart className="h-6 w-6 shrink-0 text-gold"/><span className="flex-1">Paga {money(info.amountCents)} con PayPal
-          <small className="mt-1 block text-xs font-normal text-muted-foreground">Pagamento online protetto</small></span>
         </button>
        </div>
        <div className="rounded-2xl border border-border/70 bg-background/60 p-5">

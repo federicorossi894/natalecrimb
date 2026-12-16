@@ -79,7 +79,7 @@ export function santaConfirmedEmail(b:Pick<SantaBooking,'nome'|'confirmedTime'|'
  '<p style="margin:0;font:13px/1.6 Arial;color:'+forest+'">'+esc(address)+'</p>'+
  '</td></tr></table>'+
  '<h2 style="margin:5px 0 10px;font:normal 23px Georgia;color:'+forest+'">Se vuoi, un gesto che fa bene.</h2>'+
- p((b.quotaOffertaCents>0?'La tua offerta di <strong>'+money(b.quotaOffertaCents)+'</strong>, indicata durante la prenotazione, è già impostata e puoi modificarla. ':'')+'Se desideri sostenere le nostre attività, puoi donare con carta, PayPal o bonifico. La donazione è libera e facoltativa: la visita è confermata indipendentemente dal contributo.')+
+ p((b.quotaOffertaCents>0?'La tua offerta di <strong>'+money(b.quotaOffertaCents)+'</strong>, indicata durante la prenotazione, è già impostata e puoi modificarla. ':'')+'Se desideri sostenere le nostre attività, puoi donare con carta o bonifico. La donazione è libera e facoltativa: la visita è confermata indipendentemente dal contributo.')+
  (safe?'<p style="margin:13px 0 22px;text-align:center">'+button('Sostieni le nostre attività',safe,red)+'</p>':
  p('Se desideri donare, puoi chiedere i dettagli ai nostri organizzatori.'))+
  p('<strong>Preferisci un bonifico?</strong> Apri lo stesso collegamento, scegli «Preferisci fare un bonifico?» e troverai IBAN, beneficiario e causale già riferita alla tua prenotazione.')+

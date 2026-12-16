@@ -5,13 +5,13 @@ import { OFFICIAL_EMAIL_READINESS, officialEmailReady } from '@/lib/email-readin
 import { SITE_EXPERIENCE } from '@/lib/site-experience';
 import { requirePaymentQa } from '@/lib/payment-qa-auth.server';
 
-it('authorized BASIC uses only the two verified online providers', () => {
+it('authorized BASIC offers SumUp only for new payments', () => {
   expect(ACTIVE_CAMPAIGN_MODE).toBe('BASIC');
   expect(SITE_EXPERIENCE).toBe('ONLINE_GIFT');
   expect(LIVE_READINESS).toEqual({payments:true,cash:false,purchaseWishQR:false,liveData:true});
   expect(LIVE_PROVIDER_READINESS.sumup.webhookVerified).toBe(true);
   expect(LIVE_PROVIDER_READINESS.paypal.webhookVerified).toBe(true);
-  expect(campaignPaymentMethods()).toEqual(['sumup','paypal']);
+  expect(campaignPaymentMethods()).toEqual(['sumup']);
 });
 it('enables verified email paths without enabling Santa cash QR or physical prizes', () => {
   expect(OPTIONAL_SERVICE_READINESS).toEqual({santaBookings:false,emailSending:true,emailScheduling:true});

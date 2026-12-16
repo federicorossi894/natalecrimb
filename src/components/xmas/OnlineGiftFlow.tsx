@@ -120,7 +120,7 @@ function DemoGiftFlow({project,amount,onBack}:{project:Project;amount:number;onB
         <Button className="mt-6 h-auto w-full py-4" disabled={!!draftIssue} onClick={()=>{setError('');setStage('payment');}}>Continua</Button>
         {error && <p role="alert" className="mt-3 text-gold">{error}</p>}
       </>:<>
-        <div className="my-6 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Metodo di pagamento">{(['sumup','paypal'] as const).map(p=><Button key={p} role="radio" aria-checked={provider===p} variant={provider===p?'default':'outline'} onClick={()=>setProvider(p)}>{p==='sumup'?'SumUp':'PayPal'}</Button>)}</div>
+        <div className="my-6 grid gap-3" role="radiogroup" aria-label="Metodo di pagamento">{(['sumup'] as const).map(p=><Button key={p} role="radio" aria-checked={provider===p} variant={provider===p?'default':'outline'} onClick={()=>setProvider(p)}>{p==='sumup'?'SumUp':'PayPal'}</Button>)}</div>
         <Button disabled={busy} className="mt-6 h-auto w-full py-4" onClick={complete}>{busy?'Un momento…':`Conferma ${amount} €`}</Button>
         {error && <p role="alert" className="mt-4 text-gold">{error}</p>}
       </>}

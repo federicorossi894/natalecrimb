@@ -168,7 +168,7 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(confirmed.html).toContain('21:15');
   expect(confirmed.html).toContain('circa 15 minuti');
   expect(confirmed.html).toContain('libera e facoltativa');
-  expect(confirmed.html).toContain('PayPal');
+  expect(confirmed.html).not.toContain('PayPal');
   expect(confirmed.html).toContain('Piano 2');
   expect(confirmed.html).toContain('Scala A');
   expect(confirmed.html).toContain('letterina');
@@ -256,7 +256,7 @@ describe('Babbo Natale — lavagna manuale e richieste DEMO persistenti',()=>{
   expect(checkout).toContain('santa_settle_online_payment');
   expect(route).toContain("mode==='demo'");
   expect(route).toContain('con carta');
-  expect(route).toContain('con PayPal');
+  expect(route).not.toContain('PayPal');
   expect(route).toContain('Visualizza le coordinate bancarie');
   expect(planning).toContain('santa_confirm_planning');
   expect(planning).toContain('santa_payment_links');

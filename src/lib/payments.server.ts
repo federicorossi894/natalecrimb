@@ -3,6 +3,7 @@ import {
   CAMPAIGN,
   assertCampaignAction,
   assertCampaignPayment,
+  assertHistoricalProvider,
   type OnlineProvider,
 } from "./campaign";
 import { decimalCents, validatePaymentEvidence, type PaymentEvidence } from "./payment-policy";
@@ -121,6 +122,8 @@ export async function createProviderCheckout(
   requestUrl: string,
   qaAuthorized = false,
 ) {
+  // Stale clients and QA alike: only SumUp may open a new checkout.
+  if (provider !== "sumup") throw new Error("Metodo di pagamento non disponibile.");
   if (qaAuthorized) {
     if (!CAMPAIGN.demo || amountCents !== 500) throw new Error("Collaudo non autorizzato.");
   } else assertCampaignPayment(provider, "live");
@@ -147,43 +150,8 @@ export async function createProviderCheckout(
     assertProviderRedirect(checkout.hosted_checkout_url, provider);
     return { providerId: checkout.id, url: checkout.hosted_checkout_url };
   }
-  const result = z
-    .object({
-      id: z.string(),
-      links: z.array(z.object({ rel: z.string(), href: z.string().url() })),
-    })
-    .parse(
-      await paypal(
-        "/v2/checkout/orders",
-        "POST",
-        {
-          intent: "CAPTURE",
-          purchase_units: [
-            {
-              custom_id: id,
-              amount: { currency_code: "EUR", value: (amountCents / 100).toFixed(2) },
-              description: "Donazione — CRI Comitato di Monza",
-            },
-          ],
-          payment_source: {
-            paypal: {
-              experience_context: {
-                user_action: "PAY_NOW",
-                return_url: returnUrl,
-                cancel_url: `${returnUrl}&annullato=1`,
-              },
-            },
-          },
-        },
-        id,
-      ),
-    );
-  const url = result.links.find(
-    (link) => link.rel === "payer-action" || link.rel === "approve",
-  )?.href;
-  if (!url) throw new Error("Link PayPal non disponibile.");
-  assertProviderRedirect(url, provider);
-  return { providerId: result.id, url };
+  // PayPal is retired for new payments: no order-creation code path exists any more.
+  throw new Error("Metodo di pagamento non disponibile.");
 }
 function assertProviderRedirect(url: string, provider: OnlineProvider) {
   const target = new URL(url);
@@ -211,7 +179,7 @@ export async function loadDonation(id: string, accessToken?: string): Promise<Do
 export async function reconcileDonation(d: Donation, capture = false, qaAuthorized = false) {
   if (qaAuthorized) {
     if (!CAMPAIGN.demo || d.amount_cents !== 500) throw new Error("Collaudo non autorizzato.");
-  } else assertCampaignPayment(d.provider, "live");
+  } else assertHistoricalProvider(d.provider);
   if (!d.provider_id) return { status: d.status, ornamentId: null };
   let proof: PaymentEvidence;
   if (d.provider === "sumup") {
@@ -366,7 +334,7 @@ export async function handleSumupWebhook(request: Request, qaMode = false) {
 export async function handlePaypalWebhook(request: Request, qaMode = false) {
   if (qaMode) {
     if (!CAMPAIGN.demo) throw new Error("Collaudo non autorizzato.");
-  } else assertCampaignPayment("paypal", "live");
+  } else assertHistoricalProvider("paypal");
   const webhookId = process.env["PAYPAL_WEBHOOK_ID"];
   if (!webhookId) throw new Error("Webhook PayPal non configurato.");
   const rawEvent = await limitedJson(request);
@@ -529,7 +497,7 @@ export async function recoverLivePayments() {
   for (const row of data ?? []) {
     counts.checked++;
     try {
-      assertCampaignPayment(row.provider, "live");
+      assertHistoricalProvider(row.provider);
       let d: Donation = row;
       if (!d.provider_id && d.provider === "sumup") {
         const matches = z

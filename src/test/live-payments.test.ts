@@ -17,6 +17,7 @@ vi.mock("@/lib/campaign", async (original) => {
     CAMPAIGN: campaign,
     assertCampaignPayment: (method: string, execution: "demo" | "live") =>
       actual.assertCampaignPayment(method, execution, campaign),
+    assertHistoricalProvider: (p: string) => actual.assertHistoricalProvider(p, campaign),
   };
 });
 const providers: ProviderReadiness = {
@@ -252,39 +253,14 @@ describe("Real payment adapters, no external requests", () => {
       expect(donationCheckoutSchema.safeParse({ ...input, amount }).success).toBe(false);
   });
   it.each(["BASIC", "ADVANCED_1", "ADVANCED_2"] as const)(
-    "%s PayPal checkout uses verified EUR amount and effective return/cancel origin",
+    "%s never opens a new PayPal checkout, even for a stale client or QA",
     async (mode) => {
       Object.assign(CAMPAIGN, campaignCapabilities(mode, ready, undefined, undefined, providers));
-      fetchMock
-        .mockResolvedValueOnce(response({ access_token: "test-only" }))
-        .mockResolvedValueOnce(
-          response({
-            id: "order-1",
-            links: [
-              { rel: "payer-action", href: "https://www.paypal.com/checkoutnow?token=order-1" },
-            ],
-          }),
-        );
-      await createProviderCheckout(
-        "paypal",
-        id,
-        500,
-        "https://natale.crimonza.org/start",
-      );
-      const init = fetchMock.mock.calls[1]?.[1];
-      expect(JSON.parse(init.body)).toMatchObject({
-        intent: "CAPTURE",
-        purchase_units: [{ custom_id: id, amount: { currency_code: "EUR", value: "5.00" } }],
-        payment_source: {
-          paypal: {
-            experience_context: {
-              return_url: `https://natale.crimonza.org/pagamento?id=${id}`,
-              cancel_url: `https://natale.crimonza.org/pagamento?id=${id}&annullato=1`,
-            },
-          },
-        },
-      });
-      expect(init.headers["PayPal-Request-Id"]).toBe(id);
+      for (const qa of [false, true])
+        await expect(
+          createProviderCheckout("paypal", id, 500, "https://natale.crimonza.org/start", qa),
+        ).rejects.toThrow("Metodo di pagamento non disponibile");
+      expect(fetchMock).not.toHaveBeenCalled();
     },
   );
   it("SumUp PAID without a transaction identity cannot create an ornament", async () => {
@@ -318,7 +294,7 @@ describe("Real payment adapters, no external requests", () => {
   it("unverified preview checkout is rejected before any provider call", async () => {
     await expect(
       createProviderCheckout(
-        "paypal",
+        "sumup",
         id,
         500,
         "https://id-preview--f6dd90ba-cd6d-4316-8b9b-58f8b12e499e.lovable.app",

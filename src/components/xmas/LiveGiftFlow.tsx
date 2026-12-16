@@ -91,7 +91,7 @@ export function LiveGiftFlow({ project, amount, onBack }: { project: Project; am
     </fieldset>
     <p className="mt-4 text-xs text-muted-foreground">I dati del regalo sono trattati secondo le <Link to="/privacy" className="underline text-gold">informazioni sulla privacy</Link>.</p>
     <h2 className="mt-7 font-display text-xl">Scegli come donare</h2>
-    <div className="mt-3 grid grid-cols-2 gap-3" role="radiogroup" aria-label="Metodo di pagamento">{providers.map(p=><Button key={p} role="radio" aria-checked={provider===p} variant={provider===p?"default":"outline"} disabled={sending} onClick={()=>setProvider(p)}>{p==="sumup"?"SumUp":"PayPal"}</Button>)}</div>
+    <div className={`mt-3 grid gap-3 ${providers.length>1?"grid-cols-2":""}`} role="radiogroup" aria-label="Metodo di pagamento">{providers.map(p=><Button key={p} role="radio" aria-checked={provider===p} variant={provider===p?"default":"outline"} disabled={sending} onClick={()=>setProvider(p)}>{p==="sumup"?"SumUp":"PayPal"}</Button>)}</div>
     <p className="mt-4 text-xs text-muted-foreground">Dopo il pagamento confermato ritroverai la tua pallina e potrai inviare il regalo e condividere il tuo gesto.</p>
     {draftIssue && <p role="alert" className="mt-4 rounded-lg border border-amber-500/45 bg-secondary p-3 text-sm">{draftIssue}</p>}
     <Button className="mt-5 h-auto w-full py-4" disabled={sending || !!draftIssue || !CAMPAIGN.livePayments || providers.length===0} onClick={()=>void go()}>{sending?"Apro il pagamento…":`Procedi alla donazione di ${amount} €`}</Button>
